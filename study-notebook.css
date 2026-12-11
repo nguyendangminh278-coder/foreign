@@ -1,0 +1,298 @@
+/* Theme switch on the existing language picker. No course markup changes. */
+.study-theme-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.study-theme-picker select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+
+/* Opt-in skin. Keep course structure and navigation; tune the presentation
+   of the existing shortcut groups and writing panels. */
+html[data-study-theme="notebook"] {
+  --nb-ink: #353d3c;
+  --nb-muted: #53605a;
+  --nb-line: #b7bfb3;
+  --nb-shadow: 2px 2px 0 #e0e6dd;
+  --nb-paper: #fffefa;
+  --nb-mint: #edf4e7;
+  --nb-lilac: #efe8fa;
+  --nb-sky: #eaf3fc;
+  --nb-peach: #fceee6;
+  --nb-yellow: #faf2d7;
+  --nb-pink: #f8e9ef;
+}
+
+html[data-study-theme="notebook"] body {
+  color: var(--nb-ink);
+  background-color: var(--nb-paper);
+  background-image: linear-gradient(#79917a15 1px, transparent 1px),
+    linear-gradient(90deg, #79917a15 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-study-theme="notebook"] .language-gate { background: none; }
+[data-study-theme="notebook"] .gate-heading .eyebrow,
+[data-study-theme="notebook"] .gate-heading > p:last-child,
+[data-study-theme="notebook"] .gate-footnote { color: var(--nb-muted); }
+[data-study-theme="notebook"] .gate-mark {
+  color: #4e684d;
+  background: var(--nb-mint);
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+
+[data-study-theme="notebook"] .language-card.english { --card-accent: #675285; --nb-card: var(--nb-lilac); }
+[data-study-theme="notebook"] .language-card.korean { --card-accent: #496783; --nb-card: var(--nb-sky); }
+[data-study-theme="notebook"] .language-card.chinese { --card-accent: #8c563b; --nb-card: var(--nb-peach); }
+[data-study-theme="notebook"] .language-card {
+  color: var(--nb-ink);
+  background: var(--nb-card);
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+[data-study-theme="notebook"] .language-copy small { color: var(--nb-muted); }
+[data-study-theme="notebook"] .language-card:hover { border-color: var(--card-accent); }
+[data-study-theme="notebook"] .language-card:focus-visible {
+  outline: 3px solid var(--card-accent);
+  outline-offset: 3px;
+}
+
+[data-study-theme="notebook"] #chineseApp {
+  --red: #626f50;
+  --red-2: #505b40;
+  --jade: #46665b;
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .app-header {
+  background: #fffef8f5;
+  border-color: var(--nb-line);
+  box-shadow: none;
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .header-stats > div {
+  background: var(--nb-mint);
+  border-color: var(--nb-line);
+  box-shadow: none;
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .header-stats > div:nth-child(2) { background: #fff4d9; }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .header-stats > div:nth-child(3) { background: var(--nb-lilac); }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .header-stats strong { color: var(--nb-ink); }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(.tabbar,.course-tabbar,.ielts-topic-tabs) {
+  background: #fffefa;
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(.tab.active,.course-tab.active) {
+  color: #38563b;
+  background: var(--nb-mint);
+  border-color: #b1c2a4;
+  box-shadow: none;
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) .dashboard-band {
+  background: var(--nb-mint);
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+[data-study-theme="notebook"] #englishApp .ielts-hero { background: var(--nb-lilac); }
+[data-study-theme="notebook"] #englishApp .reading-category { background: var(--nb-mint); }
+[data-study-theme="notebook"] #englishApp .writing-category { background: var(--nb-peach); }
+[data-study-theme="notebook"] #koreanApp .korean-hero { background: var(--nb-sky); }
+[data-study-theme="notebook"] #koreanApp .ko-course-picker [aria-pressed="true"] {
+  background: var(--nb-mint);
+  color: #38563b;
+  border-color: #b1c2a4;
+}
+[data-study-theme="notebook"] #koreanApp .sc2-hero { background: var(--nb-sky); }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tool-panel,.korean-panel,.korean-path-card,.sc2-hero,.sc2-panel,.sc2-unit-card,
+  .ielts-panel,.ielts-category-card,.ielts-reference-panel
+) {
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+
+/* The opt-in theme deliberately overrides legacy card radii everywhere,
+   including dynamically rendered lessons and dialogs. Keep native inputs
+   with a circular affordance and do not alter SVG illustrations. */
+html[data-study-theme="notebook"] :where(body, body *:not(svg, svg *, input[type="radio"], input[type="range"])) {
+  border-radius: 0 !important;
+}
+
+[data-study-theme="notebook"] #chineseApp .writing-paper { rx: 0; }
+
+/* Existing Lucide icons keep their original positions and labels. Give the
+   shortcuts separate stationery colours, with a stronger inset rim when active. */
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+) {
+  --nb-tile: var(--nb-yellow);
+  --nb-icon-ink: #635231;
+  background: var(--nb-tile);
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 1px var(--nb-line);
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+):nth-child(4n + 2) { --nb-tile: var(--nb-lilac); --nb-icon-ink: #5d4e7b; }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+):nth-child(4n + 3) { --nb-tile: var(--nb-mint); --nb-icon-ink: #3e6348; }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+):nth-child(4n) { --nb-tile: var(--nb-pink); --nb-icon-ink: #825169; }
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+):is(.active,[aria-pressed="true"]) {
+  background: var(--nb-tile);
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 2px var(--nb-icon-ink);
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.category-icon,.zh-panel-icon
+) > svg.lucide {
+  color: var(--nb-icon-ink, #46604f);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp,#englishApp) :is(
+  .tab,.course-tab,.ielts-topic-tab,.course-hub-switch button,.dict-nav-button,.ko-course-picker button
+):focus-visible {
+  outline: 2px solid #465e88;
+  outline-offset: -3px;
+}
+
+/* Flashcards and dialogue lines echo the dotted and alternating paper in the sample. */
+[data-study-theme="notebook"] :is(#chineseApp,#koreanApp) :is(.dict-study-front,.sc2-flashcard,.flashcard:not(.flipped)) {
+  background: radial-gradient(#6b597825 1px, transparent 1px) 0 0 / 10px 10px, var(--nb-lilac);
+}
+[data-study-theme="notebook"] #chineseApp :is(.dict-study-back,.flashcard.flipped) {
+  background: var(--nb-mint);
+}
+[data-study-theme="notebook"] #chineseApp .zh-dialogue-line,
+[data-study-theme="notebook"] #koreanApp .ko5-dialogue .ko5-line {
+  background: var(--nb-yellow);
+}
+[data-study-theme="notebook"] #chineseApp .zh-dialogue-line:nth-child(even),
+[data-study-theme="notebook"] #koreanApp .ko5-dialogue:nth-child(even) .ko5-line {
+  background: var(--nb-lilac);
+}
+
+/* Equal-width shortcut tiles: keep the same actions in the same order. */
+[data-study-theme="notebook"] #chineseApp :is(.course-hub-switch,.dict-toolbar) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-subnav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+[data-study-theme="notebook"] :is(#chineseApp,#englishApp) :is(
+  .course-hub-switch button,.dict-nav-button,.ielts-tabbar .course-tab
+) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 68px;
+  min-width: 0;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+[data-study-theme="notebook"] :is(#chineseApp,#englishApp) :is(
+  .course-hub-switch button,.dict-nav-button,.ielts-tabbar .course-tab
+) > span {
+  color: inherit;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+[data-study-theme="notebook"] :is(#chineseApp,#englishApp) :is(
+  .course-hub-switch button,.dict-nav-button,.ielts-tabbar .course-tab
+) > svg.lucide {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-subnav button:nth-child(2) {
+  --nb-tile: var(--nb-pink);
+  --nb-icon-ink: #825169;
+}
+
+[data-study-theme="notebook"] #chineseApp .course-hub-switch button:nth-child(2) {
+  --nb-tile: var(--nb-lilac);
+  --nb-icon-ink: #5d4e7b;
+}
+
+[data-study-theme="notebook"] #chineseApp .course-hub-switch small {
+  margin: 0;
+  color: var(--nb-muted);
+}
+
+/* Match the framed sample and reference columns in the writing example,
+   using the site's existing model, phrases and answer field. */
+[data-study-theme="notebook"] #chineseApp :is(
+  .dict-writing-board,.dict-sentence-list,.character-writing-showcase,.writing-diagram-card
+) {
+  background: var(--nb-paper);
+  border-color: var(--nb-line);
+  box-shadow: var(--nb-shadow);
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-writing-layout {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 12px;
+}
+
+[data-study-theme="notebook"] #chineseApp :is(.dict-writing-model,.writing-diagram-card) {
+  background: linear-gradient(#79847819 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg,#79847819 1px, transparent 1px) 0 0 / 22px 22px, #fffdf7;
+  border-color: var(--nb-line);
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-writing-model > strong {
+  color: #454039;
+  overflow-wrap: anywhere;
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-sentence-list [data-sentence-index].active {
+  background: var(--nb-mint);
+  border-color: #aebfa7;
+}
+
+[data-study-theme="notebook"] #chineseApp .dict-writing-board .primary-button {
+  background: #8e4840;
+  color: white;
+}
+
+@media (max-width: 700px) {
+  [data-study-theme="notebook"] #chineseApp .dict-subnav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+  [data-study-theme="notebook"] #chineseApp .dict-subnav .dict-nav-button:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-height: 42px;
+  }
+  [data-study-theme="notebook"] #chineseApp .dict-writing-layout { grid-template-columns: minmax(0, 1fr); }
+}

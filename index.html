@@ -29,6 +29,8 @@
     <link rel="stylesheet" href="chinese-course.css?v=chinese-course-1" />
     <link rel="stylesheet" href="korean-practice.css?v=interactive-practice-1" />
     <link rel="stylesheet" href="ai-chat.css?v=gemini-flash-1" />
+    <link rel="stylesheet" href="study-notebook.css?v=theme-3" />
+    <script src="study-notebook.js?v=theme-1"></script>
   </head>
   <body>
     <section class="language-gate" id="languageGate" aria-labelledby="languageGateTitle">
@@ -41,11 +43,11 @@
         </div>
 
         <div class="language-grid" aria-label="Chọn ngôn ngữ">
-          <button class="language-card chinese" type="button" data-enter-language="zh">
-            <span class="language-code" aria-hidden="true">中</span>
+          <button class="language-card english" type="button" data-enter-language="en">
+            <span class="language-code" aria-hidden="true">EN</span>
             <span class="language-copy">
-              <strong>Tiếng Trung</strong>
-              <small>15 bài · từ vựng · nghe · flashcard</small>
+              <strong>Tiếng Anh</strong>
+              <small>7 tài liệu · Reading · Writing</small>
             </span>
             <span class="language-status ready">Vào học</span>
           </button>
@@ -59,17 +61,24 @@
             <span class="language-status new">Bài mới</span>
           </button>
 
-          <button class="language-card english" type="button" data-enter-language="en">
-            <span class="language-code" aria-hidden="true">EN</span>
+          <button class="language-card chinese" type="button" data-enter-language="zh">
+            <span class="language-code" aria-hidden="true">中</span>
             <span class="language-copy">
-              <strong>Tiếng Anh</strong>
-              <small>7 tài liệu · Reading · Writing</small>
+              <strong>Tiếng Trung</strong>
+              <small>15 bài · từ vựng · nghe · flashcard</small>
             </span>
             <span class="language-status ready">Vào học</span>
           </button>
         </div>
 
         <p class="gate-footnote">Tiến độ của từng ngôn ngữ được lưu riêng trên thiết bị này.</p>
+        <label class="study-theme-picker" id="studyThemePicker" hidden>
+          <span>Giao diện</span>
+          <select id="studyTheme" aria-label="Giao diện">
+            <option value="classic">Bản cũ (mặc định)</option>
+            <option value="notebook">Sổ tay pastel</option>
+          </select>
+        </label>
       </div>
     </section>
 
