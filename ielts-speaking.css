@@ -1,0 +1,70 @@
+#englishApp .ielts-tabbar { grid-template-columns: repeat(4, minmax(0,1fr)); }
+#englishApp .speaking-category { background: #e5effe; }
+#englishApp .speaking-category .category-icon { background:#d1e1fc; color:#405a81; }
+@media (min-width: 960px) {
+  #englishApp .ielts-category-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+#en-speaking { color:#34405a; padding-bottom:80px; }
+#en-speaking [hidden] { display:none !important; }
+#en-speaking :is(h2,h3,p) { margin:0; }
+#en-speaking h2 { font-size:clamp(24px,3vw,34px); letter-spacing:-.03em; }
+#en-speaking h3 { font-size:18px; line-height:1.45; }
+#en-speaking .sp-heading, #en-speaking .sp-row, #sp-tabs, #sp-playback {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+}
+#en-speaking .sp-heading { justify-content:space-between; margin:24px 0 18px; }
+#en-speaking .sp-goal { display:grid; gap:5px; font-size:14px; }
+#sp-progress { height:10px; accent-color:#59867c; }
+#en-speaking button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font:inherit; font-size:14px; font-weight:650; color:#33435d;
+  background:white; border:1px solid #a8b2c4; padding:9px 13px;
+  min-height:42px; cursor:pointer; line-height:1.35;
+}
+#en-speaking button:hover:not(:disabled), #en-speaking :focus-visible { outline:2px solid #6f679d; outline-offset:2px; }
+#en-speaking button:disabled { opacity:.52; cursor:default; }
+#en-speaking button svg { width:17px; height:17px; flex:none; }
+#en-speaking #sp-tabs { display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:18px; }
+#en-speaking #sp-tabs button { background:#fffdf9; }
+#en-speaking #sp-tabs [aria-pressed=true] { background:#e8defc; border-color:#756392; box-shadow:inset 0 -3px #8a75ac; }
+#en-speaking .sp-columns { display:grid; grid-template-columns:minmax(240px,30%) minmax(0,1fr); gap:20px; align-items:start; }
+#en-speaking .sp-workspace { display:grid; min-width:0; gap:16px; }
+#en-speaking :is(.sp-question,.sp-response,.sp-library) {
+  background:white; border:1px solid #abb5c2; box-shadow:3px 4px 0 #40557614; padding:clamp(16px,2vw,24px);
+  display:grid; gap:15px; min-width:0;
+}
+#en-speaking :is(input,textarea) { width:100%; min-width:0; font:inherit; font-size:16px; padding:11px; border:1px solid #bac6d4; color:#324462; background:#fff; }
+#sp-answer { resize:vertical; line-height:1.6; }
+#sp-list { display:grid; gap:10px; padding:4px; max-height:520px; overflow:auto; overscroll-behavior:contain; }
+#en-speaking #sp-list button { display:grid; text-align:left; justify-content:stretch; font-size:14px; font-weight:550; line-height:1.5; border-color:#d2dbe5; }
+#sp-list small, #sp-part { font-size:12px; font-weight:750; letter-spacing:.04em; color:#515c77; }
+#en-speaking #sp-list [aria-current=true] { background:#e4f4ec; border-color:#76988a; box-shadow:inset 4px 0 #76988a; }
+#en-speaking .sp-question { background:repeating-linear-gradient(0deg,transparent 0 27px,#869ec514 27px 28px),#eff5ff; border-radius:3px 27px 3px 3px !important; }
+#en-speaking #sp-prompt { font-size:clamp(21px,2.1vw,29px); line-height:1.35; color:#273b5b; }
+#sp-clock { margin-left:auto; font-variant-numeric:tabular-nums; font-weight:700; color:#4e527e; }
+#sp-cues { margin:0; line-height:1.7; padding-left:22px; }
+#sp-cues:empty,#sp-status:empty { display:none; }
+#sp-guide, #sp-status, #en-speaking .sp-note { font-size:14px; line-height:1.55; color:#526078; }
+#en-speaking > .sp-note { margin-top:22px; }
+#en-speaking #sp-record { background:#ffe0e6; margin-left:auto; }
+#sp-audio { width:min(100%,350px); }
+#en-speaking #sp-send, #en-speaking #sp-done[aria-pressed=true] { background:#d9f2e6; }
+#en-speaking #sp-next { background:#e6def9; }
+#en-speaking .sp-nav { justify-content:space-between; }
+#sp-result { padding:18px; background:#fff6dd; display:grid; gap:14px; line-height:1.65; overflow-wrap:anywhere; }
+#sp-feedback { white-space:pre-wrap; }
+@media (max-width:800px) {
+  #en-speaking .sp-columns { grid-template-columns:minmax(0,1fr); gap:14px; }
+  #en-speaking .sp-library { padding:12px; gap:8px; }
+  #en-speaking #sp-list { display:flex; max-height:155px; }
+  #en-speaking #sp-list button { flex:0 0 min(240px,86%); align-content:start; }
+  #en-speaking #sp-tabs { gap:5px; }
+  #en-speaking #sp-tabs button { padding:8px 2px; flex-direction:column; }
+  #en-speaking button { padding:9px; font-size:13px; }
+  #en-speaking .sp-row { gap:7px; }
+}
+@media (max-width:520px) {
+  #englishApp .ielts-tabbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #en-speaking .sp-nav button { flex:1; }
+  #en-speaking .sp-nav button svg { display:none; }
+}

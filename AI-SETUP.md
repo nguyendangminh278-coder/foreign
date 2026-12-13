@@ -25,6 +25,12 @@ Free tier có giới hạn tốc độ/lượt dùng và dữ liệu gửi qua f
 
 Kiểm tra logic bằng `node --test tests/study-google-signin.cjs` (giả lập SDK, không sử dụng tài khoản hoặc khóa Gemini thật).
 
+## Luyện Speaking
+
+Trong **Tiếng Anh → Speaking**, chọn bài hằng ngày hoặc từng phần. Nghe đề bằng giọng đọc của trình duyệt. Cho phép micro khi bấm **Ghi âm**, nghe lại và chỉ gửi bản thu nếu muốn nhận xét từ Gemini. Có thể luyện không cần khóa bằng đồng hồ, ghi âm, nghe lại và đánh dấu đã luyện. Tiến độ lưu cục bộ theo thiết bị.
+
+Chế độ Speaking dùng khóa cá nhân, không dùng backend proxy văn bản. Khi bấm gửi, trang gửi câu hỏi, ngữ cảnh đối thoại gần nhất và bản thu WAV hoặc câu trả lời gõ đến Gemini. Trang không lưu bản thu sau khi đổi câu và dùng `store: false` cho Interactions; điều này không thay đổi chính sách dữ liệu của Google với gói miễn phí. AI không chấm điểm thi chính thức hay nhân bản giọng nói.
+
 ## Dùng backend proxy
 
 Với website công khai cho nhiều người, thiết lập endpoint trước khi nạp `ai-chat.js`:

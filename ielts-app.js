@@ -58,7 +58,7 @@
     <header class="app-header course-header ielts-header">
       <div class="brand">
         <span class="course-logo english-logo" aria-hidden="true">IE</span>
-        <div><h1>Sổ học tiếng Anh</h1><p>Reading · Writing · IELTS notes</p></div>
+        <div><h1>Sổ học tiếng Anh</h1><p>Reading · Writing · Speaking</p></div>
       </div>
       <button class="language-switch" type="button" data-switch-language>
         <i data-lucide="languages"></i><span>Đổi ngôn ngữ</span>
@@ -66,7 +66,7 @@
       <div class="header-stats ielts-stats" aria-label="Tổng quan IELTS">
         <div><strong>3</strong><span>bài Reading</span></div>
         <div><strong>2</strong><span>Writing task</span></div>
-        <div><strong id="ieltsStatCompleted">0/5</strong><span>đã học</span></div>
+        <div><strong id="ieltsStatCompleted">0/5</strong><span>đọc & viết đã học</span></div>
       </div>
     </header>
 
@@ -75,21 +75,23 @@
         <button class="course-tab active" type="button" data-english-tab="en-overview"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></button>
         <button class="course-tab" type="button" data-english-tab="en-reading"><i data-lucide="book-open-text"></i><span>Reading</span></button>
         <button class="course-tab" type="button" data-english-tab="en-writing"><i data-lucide="pen-line"></i><span>Writing</span></button>
+        <button class="course-tab" type="button" data-english-tab="en-speaking"><i data-lucide="mic"></i><span>Speaking</span></button>
       </nav>
 
       <section class="course-view active" id="en-overview">
         <div class="dashboard-band ielts-hero">
           <div>
-            <p class="eyebrow">English notebook · Reading & Writing</p>
+            <p class="eyebrow">English notebook · IELTS</p>
             <h2>Chọn một kỹ năng và học từng phần nhỏ.</h2>
-            <p class="band-copy">Reading gồm ba chuyên đề. Writing được tách rõ thành Task 1 và Task 2 để tra cứu nhanh hơn.</p>
+            <p class="band-copy">Luyện đọc theo dạng câu hỏi, viết theo từng task hoặc nói thử với một đề mới mỗi ngày.</p>
             <div class="hero-actions">
               <button class="primary-button" type="button" data-open-english-tab="en-reading-process"><i data-lucide="book-open-text"></i><span>Mở Reading</span></button>
               <button class="secondary-button" type="button" data-open-english-tab="en-task1"><i data-lucide="pen-line"></i><span>Mở Writing</span></button>
+              <button class="secondary-button" type="button" data-open-english-tab="en-speaking" data-speak-start="daily"><i data-lucide="mic"></i><span>Luyện nói hôm nay</span></button>
             </div>
           </div>
-          <div class="ielts-hero-art" aria-label="Reading và Writing">
-            <span>R</span><span>W</span><small>scan · plan · write</small>
+          <div class="ielts-hero-art" aria-label="Reading, Writing và Speaking">
+            <span>R</span><span>W</span><small>read · write · speak</small>
           </div>
         </div>
 
@@ -117,6 +119,18 @@
               <button type="button" data-open-english-tab="en-task2"><span>02</span>Writing Task 2</button>
             </div>
           </article>
+          <article class="ielts-category-card speaking-category">
+            <div class="category-card-head">
+              <span class="category-icon"><i data-lucide="mic"></i></span>
+              <div><p class="eyebrow">Forecast · 01–04/2027</p><h3>Speaking</h3></div>
+            </div>
+            <p>Nghe câu hỏi, thu âm câu trả lời và luyện đối thoại cùng Gemini.</p>
+            <div class="category-topic-list">
+              <button type="button" data-open-english-tab="en-speaking" data-speak-start="1"><span>01</span>Phỏng vấn · 38 chủ đề</button>
+              <button type="button" data-open-english-tab="en-speaking" data-speak-start="2"><span>02</span>Nói dài · 51 thẻ</button>
+              <button type="button" data-open-english-tab="en-speaking" data-speak-start="3"><span>03</span>Thảo luận · 306 câu</button>
+            </div>
+          </article>
         </div>
 
         <details class="ielts-reference-panel">
@@ -138,6 +152,7 @@
         </details>
       </section>
 
+      <section class="course-view" id="en-speaking" aria-label="IELTS Speaking"></section>
       <section class="course-view english-section-view" id="en-reading">
         <div class="section-head english-section-head">
           <div><p class="eyebrow">Reading</p><h2>Đọc có chiến lược, tìm đúng thông tin</h2></div>
