@@ -63,3 +63,33 @@ test("No pretend login when Firebase is unavailable", async () => {
   assert.match(login.message({ code: "auth/unauthorized-domain" }), /Tên miền/);
   assert.match(login.message({ code: "auth/popup-blocked" }), /cửa sổ/);
 });
+
+test("Saved keys are bound to the signed-in UID, including when a pending read outlives the session", async () => {
+  const {StudyGoogleSignIn} = setup();
+  const auth = {currentUser: {uid:"student1"}};
+  let profile;
+  const sdk = {
+    initializeApp: () => ({}), getAuth:() => auth, setPersistence:async()=>{},
+    GoogleAuthProvider: class { setCustomParameters() {} },
+    onAuthStateChanged: (_, notify) => notify(auth.currentUser),
+  };
+  const paths = new Map();
+  const api = {
+    getDatabase: () => ({}), ref: (_,path) => path,
+    set: async (ref,value) => paths.set(ref,value),
+    get: async ref => ({val: () => paths.get(ref)}),
+  };
+  await StudyGoogleSignIn.connect(p => profile = p, async()=>sdk, async()=>api);
+  const store = await profile.keyStore();
+  await store.write("mock-only");
+  assert.equal(paths.get("studyKeys/student1"), "mock-only");
+  assert.equal(await store.read(), "mock-only");
+  await store.write("");
+  assert.equal(paths.get("studyKeys/student1"), null);
+  const pending = store.read();
+  auth.currentUser = {uid:"student2"};
+  await assert.rejects(pending, /Phiên/);
+  await assert.rejects(store.write("wrong-account"), /Phiên/);
+  await assert.rejects(profile.keyStore(), /Phiên/);
+  assert.equal(paths.size, 1);
+});

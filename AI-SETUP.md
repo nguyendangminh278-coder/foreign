@@ -1,14 +1,13 @@
 # Trợ giảng Gemini cho sổ học ngoại ngữ
 
-Website sử dụng Gemini Interactions API trong `ai-chat.js`. Mặc định là `gemini-4-hydrogen`. Có thể đổi sang Gemini 3.8 Flash hoặc 3.5 Flash-Lite. Các mô hình này có [hạn mức miễn phí](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen) tại thời điểm cấu hình. Chỉ dùng khóa của dự án **Free tier** chưa bật thanh toán nếu muốn tránh phí. Trang không thể xác định gói của dự án từ khóa.
+Gemini Interactions API mặc định dùng **Tự động**: ưu tiên Gemini 4 Hydrogen rồi thử 3.8 Flash, 3.6 Flash và 3.5 Flash-Lite khi quá tải, hết hạn mức hoặc không khả dụng. Chọn thủ công để khóa một model trong phiên. Chỉ dùng khóa của dự án **Free tier** chưa bật thanh toán. Trang không xác định được gói thanh toán từ khóa. Xem [hạn mức và giá Google](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen).
 
 ## Dùng trực tiếp trên GitHub Pages
 
-1. Truy cập [Google AI Studio](https://aistudio.google.com/apikey) và tạo Gemini API key miễn phí.
-2. Mở nút **Gemini** ở góc dưới bên phải website.
-3. Trong **Cài đặt API**, nhập khóa và chọn **Lưu cài đặt**. Chọn **Ghi nhớ khóa trên trình duyệt này** nếu đây là thiết bị cá nhân.
-
-Không chọn ghi nhớ thì khóa chỉ có trong bộ nhớ của trang hiện tại. Nếu chọn ghi nhớ, khóa được lưu trong `localStorage` của website, dưới hồ sơ Google đã chọn hoặc hồ sơ khách. Khóa không ghi vào source/Git, không được đồng bộ và chỉ được gửi trực tiếp tới Gemini API để xử lý câu hỏi. Bấm **Xóa khóa** để xóa bản lưu của hồ sơ đang dùng. Đăng xuất chuyển về hồ sơ khách, không xóa bản lưu của tài khoản.
+1. Đăng nhập Google. Nếu đã lưu khóa, chờ Firebase đồng bộ và mở **Gemini** để trò chuyện.
+2. Nếu từng lưu khóa cục bộ, vào **Cài đặt API → Lưu khóa vào tài khoản** trên trình duyệt có khóa. Với tài khoản mới, lấy khóa từ [Google AI Studio](https://aistudio.google.com/apikey), chọn **Nhập khóa cá nhân → Lưu vào tài khoản → Lưu cài đặt**.
+3. Khóa riêng nằm tại `studyKeys/<uid>` trong Firebase Realtime Database. Quy tắc `firebase/database.rules.json` phải được triển khai riêng lên database, không chỉ đưa lên GitHub Pages. Chỉ phiên Google có email xác minh và đúng UID được đọc/ghi qua ứng dụng. Quản trị viên dự án có quyền truy cập. Trình duyệt nhận khóa để gọi Gemini, không phải mã hóa đầu cuối. Không lưu khóa đã đồng bộ vào localStorage.
+4. **Xóa khỏi tài khoản** xóa bản lưu Firebase, không thu hồi khóa trên Google. Nếu cần vô hiệu hóa khóa đã tải trên thiết bị khác, thu hồi trong AI Studio. Khóa khách tùy chọn lưu riêng ở trình duyệt và không được tự động đồng bộ.
 
 Đây là tiện ích dùng cá nhân, không phải kho khóa an toàn: mã JavaScript chạy trên cùng origin hoặc người có quyền truy cập trình duyệt vẫn có thể đọc khóa đã lưu. Không dùng trên thiết bị chung. Với dịch vụ công khai, dùng backend proxy để giữ bí mật theo [hướng dẫn của Google](https://ai.google.dev/gemini-api/docs/api-key#security).
 

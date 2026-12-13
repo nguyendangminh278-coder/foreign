@@ -253,6 +253,9 @@ html[data-study-theme="notebook"] .study-ai-launcher {
 }
 
 .study-ai-account .study-ai-text-button { justify-self: start; }
+#studyAiKeyStatus { font-size: .86rem; color: #315c59; margin: 10px 0; }
+#studyAiKeyField summary { cursor:pointer; font-size: .88rem; color: #444d74; padding: 8px 0; }
+.study-ai button[data-ai-action="sync-key"] { background: #d9f2e6; color: #264e45; padding: 10px 14px; }
 .gate-account:not([hidden]) {
   margin-top: 24px;
   display: flex;

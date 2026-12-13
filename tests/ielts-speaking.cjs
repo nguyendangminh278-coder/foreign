@@ -37,7 +37,29 @@ test("Speaking sends audio only by request, omits chat state and uses browser-sa
   Object.assign(window.testState, {authBusy:false,apiKey:"test-only",previousInteractionId:"private-chat"});
   assert.equal(await coach.review({prompt:"What?", answer:"A book."}), "NEXT: Why?");
   assert.equal(last.input.length, 1);
+  assert.equal(last.model, "gemini-4-hydrogen");
   await coach.review({prompt:"What?", answer:"", audio:"UklGRg=="});
   assert.equal(last.input[1].mime_type,"audio/wav");
   assert.equal(last.input[1].data,"UklGRg==");
+});
+
+test("Auto retries unavailable models, preserves input, and never retries a denied key", async () => {
+  const window = {};
+  const document = {readyState:"loading", querySelector:()=>null, addEventListener:()=>{}};
+  const calls = [];
+  const statuses = [503,429,404,200,403];
+  const fetch = async (url, opts) => {
+    calls.push(JSON.parse(opts.body));
+    const status = statuses.shift();
+    return {ok:status === 200,status,json:async()=>({output_text:"OK"})};
+  };
+  const code = fs.readFileSync("ai-chat.js","utf8").replace("if (document.readyState","window.testState = state; if (document.readyState");
+  vm.runInNewContext(code,{window,document,fetch});
+  Object.assign(window.testState,{apiKey:"fake",authBusy:false});
+  const params = {prompt:"Tell me about school.",answer:"I study English."};
+  assert.equal(await window.speakingCoach.review(params),"OK");
+  assert.deepEqual(calls.map(c=>c.model),["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"]);
+  assert.deepEqual(calls[0].input,calls[3].input);
+  await assert.rejects(window.speakingCoach.review(params),/quyền/);
+  assert.equal(calls.length,5);
 });

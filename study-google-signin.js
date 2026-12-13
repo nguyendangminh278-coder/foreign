@@ -18,7 +18,31 @@
     return { ...auth, initializeApp: app.initializeApp };
   }
 
-  async function connect(onProfile, load = loadSdk) {
+  // Keep the database reference bound to the signed-in user, never a caller-supplied UID.
+  async function keyStore(auth, user, database) {
+    const api = await database();
+    const check = () => {
+      if (!user || auth.currentUser !== user) throw new Error("Phiên đăng nhập đã thay đổi.");
+    };
+    check();
+    const db = api.getDatabase(auth.app, "https://sohocngoaingu-default-rtdb.asia-southeast1.firebasedatabase.app");
+    const ref = api.ref(db, "studyKeys/" + user.uid);
+    return {
+      async read() {
+        check();
+        const value = (await api.get(ref)).val();
+        check();
+        return typeof value === "string" ? value : "";
+      },
+      async write(value) {
+        check();
+        await api.set(ref, value || null);
+        check();
+      },
+    };
+  }
+
+  async function connect(onProfile, load = loadSdk, database = () => import(sdk + "firebase-database.js")) {
     if (!config?.projectId || !config.apiKey || !config.appId || !config.authDomain) {
       throw new Error("Chưa cấu hình Firebase cho trang học.");
     }
@@ -36,6 +60,7 @@
         onProfile(user ? {
           id: user.uid,
           name: user.displayName || user.email || "Tài khoản Google",
+          keyStore: () => keyStore(auth, user, database),
         } : null);
         resolve({
           signIn: () => api.signInWithPopup(auth, provider),
