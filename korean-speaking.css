@@ -1,0 +1,60 @@
+#koreanApp .ko-course-picker {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#koreanApp .ko-course-picker button {display:grid; gap:4px; align-content:center; padding:13px 16px}
+#ko-speaking[hidden], #ko-speaking [hidden] {display:none!important}
+#ko-speaking {
+  --ink:#284965; --line:#cedee8; --sky:#e7f3ff;
+  color:var(--ink); width:min(1152px,94%); margin:24px auto 120px;
+  line-height:1.55; display:block;
+}
+#ko-speaking :is(h2,h3,p) {margin:0}
+#ko-speaking .ks-top, #ko-speaking .ks-row {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+#ko-speaking .ks-top {justify-content:space-between; margin-bottom:16px}
+#ko-speaking .ks-top h2 {font-size:clamp(1.45rem,3vw,2rem)}
+#ko-speaking .ks-progress {display:grid; gap:4px; font-size:.87rem}
+#ko-speaking progress {accent-color:#4479a3; height:10px; width:175px}
+#ko-speaking .ks-layout {display:grid; grid-template-columns:minmax(240px,29%) minmax(0,1fr); gap:20px; align-items:start}
+#ko-speaking :is(aside,.ks-work,.ks-reply,.ks-card) {display:grid; gap:14px; min-width:0}
+#ko-speaking :is(aside,.ks-card,.ks-reply) {
+  padding:clamp(16px,2.2vw,28px); background:#fff; border:1px solid var(--line);
+  border-radius:12px; box-shadow:0 4px 0 #54738f10;
+}
+#ko-speaking .ks-card {background:linear-gradient(110deg,#ecf8ff,#f7f3ff); border-radius:6px 26px 6px 6px}
+#ko-speaking .ks-card h3 {font-size:clamp(1.55rem,3vw,2.2rem); line-height:1.45; word-break:keep-all}
+#ko-speaking .ks-card .ks-row:first-child {justify-content:space-between; font-size:.9rem}
+#ko-speaking :is(button,select,textarea) {
+  color:inherit; background:white; border:1px solid #abc4d7; padding:10px 13px;
+  border-radius:7px; font:inherit; min-width:0; max-width:100%;
+}
+#ko-speaking :is(select,textarea,audio) {width:100%; box-sizing:border-box}
+#ko-speaking textarea {resize:vertical; font-size:1.08rem}
+#ko-speaking button {display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700; font-size:.9rem; cursor:pointer}
+#ko-speaking button svg {width:17px; height:17px; flex:none}
+#ko-speaking :is(aside,.ks-modes) .ks-row button, #ko-speaking .ks-modes button {flex:1}
+#ko-speaking button[aria-pressed=true] {background:#cef0e2; border-color:#8bbfac; color:#194e44}
+#ko-speaking #ks-record {background:#ffe5e7; border-color:#d9aab6; margin-left:auto}
+#ko-speaking #ks-send {background:#315f88; color:white}
+#ko-speaking button:hover:not(:disabled) {box-shadow:0 2px 0 #89a4bc; border-color:#547492}
+#ko-speaking button:disabled {opacity:.48; cursor:default}
+#ko-speaking :is(aside p,.ks-note,#ks-turn) {font-size:.86rem; color:#4d6577}
+#ko-speaking summary {cursor:pointer; font-weight:700; padding:8px 0; border-top:1px dashed #a7bfd2}
+#ko-speaking #ks-words {display:grid; gap:6px}
+#ko-speaking #ks-words button {display:grid; justify-content:start; text-align:left; font-weight:400; font-size:.83rem}
+#ko-speaking #ks-words b {font-size:1.1rem}
+#ko-speaking :is(#ks-example,#ks-result) strong[lang=ko] {font-size:1.3rem}
+#ko-speaking :is(#ks-model,#ks-follow .ks-row) {margin-top:10px}
+#ko-speaking #ks-result {background:#eefaf6; padding:18px; border-left:4px solid #8bbfac; overflow-wrap:anywhere}
+#ko-speaking #ks-feedback {white-space:pre-line; margin-block:8px}
+#ko-speaking #ks-follow {border-top:1px dashed #8bbfac; padding-top:14px}
+#ko-speaking #ks-status:empty {display:none}
+@media(max-width:820px) {
+  #koreanApp .ko-course-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #koreanApp .ko-course-picker button {padding:10px; gap:2px}
+  #koreanApp .ko-course-picker span {margin:0}
+  #ko-speaking .ks-layout {grid-template-columns:minmax(0,1fr); gap:14px}
+  #ko-speaking aside {gap:9px}
+  #ko-speaking .ks-row {gap:6px}
+  #ko-speaking button {padding:10px; font-size:.84rem}
+  #ko-speaking aside p {display:none}
+}

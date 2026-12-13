@@ -50,8 +50,7 @@
   try { completed = new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
   catch { completed = new Set(); }
   let mode = "daily", topic = 0, index = 0, follow = "", history = [];
-  let day, daily, request, timer, seconds, preparing, speaking, epoch = 0;
-  let recording, clip, objectUrl, requestingMic = false;
+  let day, daily, request, timer, seconds, preparing, epoch = 0;
   const pad = n => String(n).padStart(2, "0");
   const clock = n => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
   const bank = () => mode === "1" ? data.topics : data.cards;
@@ -206,142 +205,25 @@
   $("next").onclick = () => move(1);
   $("prev").onclick = () => move(-1);
   $("done").onclick = () => mark($("done").getAttribute("aria-pressed") === "true");
-  function listen(text) {
-    if (!window.speechSynthesis) { $("status").textContent = "Trình duyệt chưa hỗ trợ đọc đề."; return; }
-    if (recording || requestingMic) return;
-    $("audio").pause();
-    window.speechSynthesis.cancel();
-    speaking = new SpeechSynthesisUtterance(text);
-    speaking.lang = "en-GB";
-    speaking.rate = 0.92;
-    window.speechSynthesis.speak(speaking);
-  }
+  const recorder = window.createStudyRecorder($, "en-GB");
+  const { listen, busy } = recorder;
   $("listen").onclick = () => listen([$("prompt").textContent,...Array.from($("cues").children,l=>l.textContent)].join(". "));
   $("hear").onclick = () => listen($("follow").textContent);
   $("settings").onclick = () => window.speakingCoach.settings();
 
-  function discard() {
-    $("audio").pause();
-    $("audio").removeAttribute("src");
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    clip = objectUrl = null;
-    $("playback").hidden = true;
-    $("answer").hidden = false;
-    $("send").lastChild.textContent = "Gửi Gemini";
-  }
-  function busy(value) {
-    for (const id of ["record","send","answer","discard"]) $(id).disabled = value;
-  }
   function clearAttempt() {
     epoch++;
     request?.abort();
     clearInterval(timer);
     timer = null;
-    if (speaking) window.speechSynthesis?.cancel();
-    if (recording) stop();
-    requestingMic = false;
-    busy(false);
-    discard();
-    $("answer").value = $("feedback").textContent = $("follow").textContent = $("status").textContent = "";
+    recorder.reset();
+    $("feedback").textContent = $("follow").textContent = "";
     $("result").hidden = true;
-  }
-  $("discard").onclick = () => { discard(); $("status").textContent = ""; };
-  function stop() {
-    const r = recording;
-    if (!r) return;
-    recording = null;
-    clearInterval(r.interval);
-    if (r.recorder.state !== "inactive") r.recorder.stop();
-    r.stream.getTracks().forEach(track => track.stop());
-    $("record").lastChild.textContent = "Ghi âm";
-    $("elapsed").textContent = "";
-    $("send").disabled = false;
-  }
-  $("record").onclick = async () => {
-    if (recording) return stop();
-    if (requestingMic) return;
-    const version = epoch;
-    let stream;
-    try {
-      if (speaking) window.speechSynthesis?.cancel();
-      requestingMic = true;
-      $("status").textContent = "Cho phép dùng micro để thu tối đa 2 phút.";
-      $("send").disabled = true;
-      stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      if (version !== epoch || document.hidden) {
-        stream.getTracks().forEach(t=>t.stop());
-        if (version === epoch) { $("send").disabled = false; $("status").textContent = ""; }
-        return;
-      }
-      const recorder = new MediaRecorder(stream);
-      const chunks = [];
-      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-      recorder.onstop = () => {
-        if (version !== epoch) return;
-        if (recording?.recorder === recorder) {
-          clearInterval(recording.interval);
-          recording = null;
-          stream.getTracks().forEach(t=>t.stop());
-          $("record").lastChild.textContent = "Ghi âm";
-          $("elapsed").textContent = "";
-          $("send").disabled = false;
-        }
-        if (!chunks.length) { $("status").textContent = "Chưa thu được âm thanh. Hãy thử lại."; return; }
-        discard();
-        clip = new Blob(chunks, {type:recorder.mimeType});
-        objectUrl = URL.createObjectURL(clip);
-        $("audio").src = objectUrl;
-        $("playback").hidden = false;
-        $("answer").hidden = true;
-        $("status").textContent = "Nghe lại trước khi gửi. Bấm Ghi âm để thu lại.";
-        $("send").lastChild.textContent = "Gửi bản thu cho Gemini";
-      };
-      $("audio").pause();
-      recorder.start();
-      discard();
-      $("record").lastChild.textContent = "Dừng thu";
-      $("status").textContent = "Đang ghi âm trên thiết bị…";
-      $("elapsed").textContent = "00:00";
-      const start = Date.now();
-      recording = { recorder, stream, interval:setInterval(() => {
-        const elapsed = Math.floor((Date.now()-start)/1000);
-        $("elapsed").textContent = clock(elapsed);
-        if (elapsed >= 120) stop();
-      }, 250) };
-    } catch {
-      stream?.getTracks().forEach(t=>t.stop());
-      if (version === epoch) {
-        $("status").textContent = "Không thể dùng micro. Kiểm tra quyền ghi âm trong Chrome/Edge hoặc gõ câu trả lời.";
-        $("send").disabled = false;
-      }
-    } finally { if (version === epoch) requestingMic = false; }
-  };
-
-  // Convert native WebM/MP4 to a compact, mono 16 kHz PCM WAV locally.
-  async function wavBase64(blob) {
-    const decoder = new OfflineAudioContext(1, 1, 16000);
-    const sound = await decoder.decodeAudioData(await blob.arrayBuffer());
-    const ctx = new OfflineAudioContext(1, Math.min(sound.length, 120*16000), 16000);
-    const source = ctx.createBufferSource();
-    source.buffer = sound;
-    source.connect(ctx.destination);
-    source.start();
-    const samples = (await ctx.startRendering()).getChannelData(0);
-    const bytes = new Uint8Array(44 + samples.length*2);
-    const view = new DataView(bytes.buffer);
-    const put = (i,s) => bytes.set(new TextEncoder().encode(s),i);
-    put(0,"RIFF"); put(8,"WAVEfmt "); put(36,"data");
-    for (const [i,n] of [[4,bytes.length-8],[16,16],[24,16000],[28,32000],[40,bytes.length-44]]) view.setUint32(i,n,true);
-    for (const [i,n] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(i,n,true);
-    samples.forEach((x,i) => view.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
-    let raw = "";
-    for (let i=0;i<bytes.length;i+=8192) raw += String.fromCharCode(...bytes.subarray(i,i+8192));
-    return btoa(raw);
   }
 
   $("send").onclick = async () => {
-    const answer = clip ? "" : $("answer").value.trim();
-    if (!answer && !clip) { $("status").textContent = "Hãy thu âm hoặc nhập câu trả lời trước."; return; }
+    const answer = recorder.hasClip ? "" : $("answer").value.trim();
+    if (!answer && !recorder.hasClip) { $("status").textContent = "Hãy thu âm hoặc nhập câu trả lời trước."; return; }
     const version = epoch;
     const controller = new AbortController();
     request = controller;
@@ -350,7 +232,7 @@
     $("result").hidden = true;
     $("status").textContent = "Đang chuẩn bị câu trả lời…";
     try {
-      const audio = clip ? await wavBase64(clip).catch(() => { throw new Error("Không đọc được bản thu. Hãy thu lại hoặc dùng văn bản."); }) : null;
+      const audio = await recorder.audio();
       if (version !== epoch) return;
       $("status").textContent = "Gemini đang nhận xét…";
       const text = await window.speakingCoach.review({
@@ -373,7 +255,7 @@
     }
   };
   $("continue").onclick = () => {
-    history = [...history.slice(-1), { question:$("prompt").textContent, response:clip ? $("feedback").textContent.slice(0,900) : $("answer").value }];
+    history = [...history.slice(-1), { question:$("prompt").textContent, response:recorder.hasClip ? $("feedback").textContent.slice(0,900) : $("answer").value }];
     render($("follow").textContent);
     $("prompt").scrollIntoView({block:"center"});
   };
@@ -389,7 +271,6 @@
   new MutationObserver(() => { if (!root.classList.contains("active")) leave(); }).observe(root,{attributes:true,attributeFilter:["class"]});
   window.addEventListener("study-profile-change", () => selectMode("daily"));
   window.addEventListener("pagehide",leave);
-  document.addEventListener("visibilitychange", () => { if (document.hidden && recording) stop(); });
   dailySet();
   render();
   window.lucide?.createIcons();

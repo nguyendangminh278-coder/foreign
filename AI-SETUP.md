@@ -26,6 +26,8 @@ Kiểm tra logic bằng `node --test tests/study-google-signin.cjs` (giả lập
 
 ## Luyện Speaking
 
+Trong **Tiếng Hàn → AI Speaking**, chọn SC1 hoặc SC2 và bài 01–16. **Hội thoại** luyện phản xạ, **Đọc nhại** đối chiếu với câu mẫu. Dùng **Trả lời tiếp** để nối lượt hỏi đáp. Gợi ý từ, câu mẫu có phiên âm và nghĩa Việt; nghe mẫu cần thiết bị có giọng tiếng Hàn. Bấm **Đánh dấu đã luyện** để lưu tiến độ trên máy. Không có bản thu thì chỉ nhận xét câu chữ.
+
 Trong **Tiếng Anh → Speaking**, chọn bài hằng ngày hoặc từng phần. Nghe đề bằng giọng đọc của trình duyệt. Cho phép micro khi bấm **Ghi âm**, nghe lại và chỉ gửi bản thu nếu muốn nhận xét từ Gemini. Có thể luyện không cần khóa bằng đồng hồ, ghi âm, nghe lại và đánh dấu đã luyện. Tiến độ lưu cục bộ theo thiết bị.
 
 Chế độ Speaking dùng khóa cá nhân, không dùng backend proxy văn bản. Khi bấm gửi, trang gửi câu hỏi, ngữ cảnh đối thoại gần nhất và bản thu WAV hoặc câu trả lời gõ đến Gemini. Trang không lưu bản thu sau khi đổi câu và dùng `store: false` cho Interactions; điều này không thay đổi chính sách dữ liệu của Google với gói miễn phí. AI không chấm điểm thi chính thức hay nhân bản giọng nói.

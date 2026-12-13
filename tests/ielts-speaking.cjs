@@ -41,6 +41,12 @@ test("Speaking sends audio only by request, omits chat state and uses browser-sa
   await coach.review({prompt:"What?", answer:"", audio:"UklGRg=="});
   assert.equal(last.input[1].mime_type,"audio/wav");
   assert.equal(last.input[1].data,"UklGRg==");
+  await coach.review({language:"ko",prompt:{task:"dialogue"},answer:"네."});
+  assert.match(last.system_instruction,/không chấm phát âm/);
+  assert.equal(last.input.length,1);
+  await coach.review({language:"ko",prompt:{task:"shadow"},audio:"UklGRg=="});
+  assert.match(last.system_instruction,/patchim/);
+  assert.equal(last.input[1].mime_type,"audio/wav");
 });
 
 test("Auto retries unavailable models, preserves input, and never retries a denied key", async () => {
