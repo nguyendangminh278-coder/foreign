@@ -351,7 +351,7 @@ html[data-study-theme="notebook"] .study-google-button:not([hidden]) {
   grid-template-columns: 1fr auto;
 }
 
-.study-ai-field input {
+.study-ai-field :is(input, select) {
   width: 100%;
   min-width: 0;
   padding: 10px 11px;
@@ -366,7 +366,7 @@ html[data-study-theme="notebook"] .study-google-button:not([hidden]) {
   border-radius: 13px 0 0 13px;
 }
 
-.study-ai-field input:focus {
+.study-ai-field :is(input, select):focus {
   border-color: #8fc8db;
   box-shadow: 0 0 0 3px rgba(114, 182, 207, .14);
 }

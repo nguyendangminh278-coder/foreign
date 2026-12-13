@@ -4,7 +4,12 @@
   if (document.querySelector("#studyAiRoot")) return;
 
   const MODEL_KEY = "foreign.ai.gemini.model";
-  const DEFAULT_MODEL = "gemini-3.6-flash";
+  const DEFAULT_MODEL = "gemini-4-hydrogen";
+  const models = new Map([
+    [DEFAULT_MODEL, "Gemini 4 Hydrogen"],
+    ["gemini-3.8-flash", "Gemini 3.8 Flash"],
+    ["gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"],
+  ]);
   const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
   const GEMINI_ICON = "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png";
   const KEY_PREFIX = "foreign.ai.gemini.personal.v1.";
@@ -49,7 +54,8 @@
 
   function readStoredModel() {
     try {
-      return localStorage.getItem(MODEL_KEY) || DEFAULT_MODEL;
+      const model = localStorage.getItem(MODEL_KEY);
+      return models.has(model) ? model : DEFAULT_MODEL;
     } catch {
       return DEFAULT_MODEL;
     }
@@ -116,19 +122,15 @@
           <div id="studyAiKeyField">
           <div class="study-ai-field">
             <label for="studyAiApiKey">Gemini API key cá nhân</label>
-            <div><input id="studyAiApiKey" type="password" aria-describedby="studyAiKeyStatus" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" data-ai-action="toggle-key" aria-label="Hiện hoặc ẩn API key"><i data-lucide="eye"></i></button></div>
+            <div><input id="studyAiApiKey" type="password" aria-describedby="studyAiKeyStatus" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Dán khóa từ Google AI Studio" /><button type="button" data-ai-action="toggle-key" aria-label="Hiện hoặc ẩn API key"><i data-lucide="eye"></i></button></div>
             <small id="studyAiKeyStatus"></small>
           </div>
             <label class="study-ai-remember"><input type="checkbox" id="studyAiRemember" /> Ghi nhớ khóa trên trình duyệt này</label>
           </div>
           <label class="study-ai-field">
-            <span>Model</span>
-            <input id="studyAiModel" type="text" list="studyAiModels" autocomplete="off" spellcheck="false" />
-            <datalist id="studyAiModels">
-              <option value="gemini-3.6-flash">Flash mới nhất · miễn phí</option>
-              <option value="gemini-3.5-flash-lite">Flash Lite · nhẹ và nhanh</option>
-              <option value="gemini-2.5-flash">Flash 2.5 · ổn định</option>
-            </datalist>
+            <span>Mô hình AI</span>
+            <select id="studyAiModel"></select>
+            <small>Có hạn mức miễn phí. Dùng khóa từ dự án Free tier để tránh phát sinh phí.</small>
           </label>
           <div class="study-ai-settings-actions">
             <button class="study-ai-text-button" type="button" data-ai-action="clear-key">Xóa khóa</button>
@@ -151,6 +153,7 @@
     document.body.appendChild(root);
 
     const modelInput = root.querySelector("#studyAiModel");
+    for (const [id, label] of models) modelInput.add(new Option(label, id));
     modelInput.value = state.model;
     bindEvents(root);
     resetConversation();
@@ -302,7 +305,7 @@
     const keyInput = document.querySelector("#studyAiApiKey");
     const modelInput = document.querySelector("#studyAiModel");
     const candidate = keyInput.value.trim();
-    const model = modelInput.value.trim() || DEFAULT_MODEL;
+    const model = models.has(modelInput.value) ? modelInput.value : DEFAULT_MODEL;
 
     if (!proxyEndpoint && candidate && candidate.length < 20) {
       showConnection("Gemini API key quá ngắn. Hãy sao chép lại khóa từ Google AI Studio.", "error");
@@ -315,7 +318,10 @@
       return;
     }
 
-    if (candidate || state.model !== model) state.previousInteractionId = "";
+    if (candidate || state.model !== model) {
+      state.conversationVersion++;
+      state.previousInteractionId = "";
+    }
     if (candidate) state.apiKey = candidate;
     const remember = document.querySelector("#studyAiRemember").checked;
     const stored = !proxyEndpoint && canStoreKey ? writeStorage(apiStorageKey(), remember ? state.apiKey : "") : false;
@@ -353,12 +359,12 @@
       state.apiKey ? "Khóa đang dùng cho lần mở trang này." : !canStoreKey ?
         "Mở website qua HTTPS hoặc localhost để ghi nhớ khóa." : "Chưa có khóa được ghi nhớ.";
     if (proxyEndpoint) {
-      showConnection(`Đã kết nối trợ giảng · ${state.model}`, "connected");
+      showConnection(`Đã kết nối trợ giảng · ${models.get(state.model)}`, "connected");
       document.querySelector("#studyAiKeyField").hidden = true;
       return;
     }
     document.querySelector("#studyAiKeyField").hidden = false;
-    if (state.apiKey) showConnection(`Gemini Flash đã sẵn sàng · ${state.model}`, "connected");
+    if (state.apiKey) showConnection(`${models.get(state.model)} · Đã nhập khóa`, "connected");
     else showConnection("Chưa kết nối Gemini · vẫn có thể tra nhanh dữ liệu bài học", "idle");
   }
 
@@ -460,7 +466,7 @@
         : "";
       state.messages.push({
         role: "assistant",
-        content: `Bạn cần kết nối Gemini Flash để nhận câu trả lời AI.${matchText}\n\nMở biểu tượng cài đặt, tạo Gemini API key miễn phí rồi gửi lại câu hỏi. Khóa không được lưu vào source hoặc GitHub.`,
+        content: `Bạn cần kết nối Gemini để nhận câu trả lời AI.${matchText}\n\nMở biểu tượng cài đặt, nhập khóa từ Google AI Studio rồi gửi lại câu hỏi. Khóa không được lưu vào source hoặc GitHub.`,
         local: true,
       });
       renderMessages();
@@ -572,9 +578,8 @@
       input: question,
       store: true,
       generation_config: {
-        max_output_tokens: 900,
+        max_output_tokens: 4096,
         thinking_level: "low",
-        temperature: 0.7,
       },
     };
     if (state.previousInteractionId) requestBody.previous_interaction_id = state.previousInteractionId;
@@ -584,6 +589,7 @@
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": state.apiKey,
+        "Api-Revision": "2026-05-20",
       },
       body: JSON.stringify(requestBody),
     });
@@ -597,7 +603,11 @@
     } catch {
       throw new Error(`Máy chủ trả về dữ liệu không hợp lệ (${response.status}).`);
     }
-    if (!response.ok) throw new Error(payload?.error?.message || payload?.message || `Yêu cầu thất bại (${response.status}).`);
+    if (!response.ok) {
+      const error = new Error(payload?.error?.message || payload?.message || "Yêu cầu thất bại");
+      error.status = response.status;
+      throw error;
+    }
     const geminiText = (payload.steps || [])
       .filter((step) => step.type === "model_output")
       .flatMap((step) => step.content || [])
@@ -613,10 +623,11 @@
 
   function friendlyError(error) {
     const message = String(error?.message || error || "Lỗi không xác định");
-    if (/400|401|403|api key|authentication|permission|invalid/i.test(message)) return "Gemini API key không hợp lệ hoặc chưa được cấp quyền. Hãy tạo lại khóa trong Google AI Studio.";
-    if (/429|quota|rate limit|resource exhausted/i.test(message)) return "Bạn đã chạm giới hạn miễn phí của Gemini. Hãy chờ hạn mức được làm mới rồi thử lại.";
+    if (error.status === 429 || /429|quota|rate limit|resource exhausted/i.test(message)) return "Đã chạm hạn mức. Hãy chờ hoặc chọn mô hình khác trong Cài đặt API.";
+    if (error.status === 404 || /model.*(not found|not available|not supported)/i.test(message)) return "Mô hình này chưa khả dụng. Hãy chọn mô hình khác trong Cài đặt API.";
+    if ([401, 403].includes(error.status) || /api key|authentication|permission/i.test(message)) return "Kiểm tra khóa và quyền dùng Gemini API của dự án trong Google AI Studio.";
     if (/failed to fetch|network|cors/i.test(message)) return "Không kết nối được Gemini API từ trình duyệt. Hãy kiểm tra mạng và giới hạn website của API key.";
-    return `Không thể nhận câu trả lời: ${message}`;
+    return `Không thể nhận câu trả lời${error.status ? " (HTTP " + error.status + ")" : ""}. Hãy thử lại sau.`;
   }
 
   function systemInstructions(language) {

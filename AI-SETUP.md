@@ -1,6 +1,6 @@
-# Trợ giảng AI miễn phí với Gemini Flash
+# Trợ giảng Gemini cho sổ học ngoại ngữ
 
-Website sử dụng Gemini Interactions API qua giao diện chat trong `ai-chat.js`. Model mặc định là `gemini-3.6-flash`, thuộc free tier của Gemini Developer API tại thời điểm cấu hình.
+Website sử dụng Gemini Interactions API trong `ai-chat.js`. Mặc định là `gemini-4-hydrogen`. Có thể đổi sang Gemini 3.8 Flash hoặc 3.5 Flash-Lite. Các mô hình này có [hạn mức miễn phí](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen) tại thời điểm cấu hình. Chỉ dùng khóa của dự án **Free tier** chưa bật thanh toán nếu muốn tránh phí. Trang không thể xác định gói của dự án từ khóa.
 
 ## Dùng trực tiếp trên GitHub Pages
 
@@ -39,7 +39,7 @@ Endpoint nhận yêu cầu `POST` JSON:
 
 ```json
 {
-  "model": "gemini-3.6-flash",
+  "model": "gemini-4-hydrogen",
   "language": "ko",
   "messages": [{ "role": "user", "content": "..." }],
   "context": "...",
