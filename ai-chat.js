@@ -589,7 +589,6 @@
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": state.apiKey,
-        "Api-Revision": "2026-05-20",
       },
       body: JSON.stringify(requestBody),
     });
@@ -615,8 +614,8 @@
       .map((item) => item.text)
       .join("\n")
       .trim();
-    const proxyText = payload.text || payload.output_text || "";
-    const text = (geminiText || proxyText).trim();
+    const outputs = (payload.outputs || []).filter(item => item.type === "text").map(item => item.text).join("\n");
+    const text = (geminiText || outputs || payload.text || payload.output_text || "").trim();
     if (!text) throw new Error("Gemini chưa trả về nội dung văn bản.");
     return { text, interactionId: payload.id || "" };
   }
