@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-study-theme="notebook">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,9 +28,8 @@
     <link rel="stylesheet" href="korean-topic-supplement.css?v=topic-review-1" />
     <link rel="stylesheet" href="chinese-course.css?v=chinese-course-1" />
     <link rel="stylesheet" href="korean-practice.css?v=interactive-practice-1" />
-    <link rel="stylesheet" href="ai-chat.css?v=gemini-flash-1" />
-    <link rel="stylesheet" href="study-notebook.css?v=theme-3" />
-    <script src="study-notebook.js?v=theme-1"></script>
+    <link rel="stylesheet" href="ai-chat.css?v=firebase-1" />
+    <link rel="stylesheet" href="study-notebook.css?v=theme-4" />
   </head>
   <body>
     <section class="language-gate" id="languageGate" aria-labelledby="languageGateTitle">
@@ -71,14 +70,11 @@
           </button>
         </div>
 
+        <div class="gate-account" id="gateAccount" hidden>
+          <span role="status"></span>
+          <button class="study-google-button" type="button"></button>
+        </div>
         <p class="gate-footnote">Tiến độ của từng ngôn ngữ được lưu riêng trên thiết bị này.</p>
-        <label class="study-theme-picker" id="studyThemePicker" hidden>
-          <span>Giao diện</span>
-          <select id="studyTheme" aria-label="Giao diện">
-            <option value="classic">Bản cũ (mặc định)</option>
-            <option value="notebook">Sổ tay pastel</option>
-          </select>
-        </label>
       </div>
     </section>
 
@@ -567,7 +563,7 @@
     <script src="data/korean-practice.js?v=interactive-practice-1"></script>
     <script src="data/ielts.js?v=multilingual-2"></script>
     <script src="data/dictionary-sets.js?v=dictionary-1"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js" integrity="sha384-irLN+wg5WEOaCs8zOyygOwtmIgLKGCUXtpgUPl16i0Uvf4sqMZEAAXQKPC5fYlj6" crossorigin="anonymous"></script>
     <script src="app.js?v=topic-catalog-1"></script>
     <script src="chinese-course.js?v=learning-flow-2"></script>
     <script src="dictionary-app.js?v=topic-catalog-1"></script>
@@ -592,6 +588,8 @@
     <script src="korean-practice.js?v=interactive-practice-1"></script>
     <script src="korean-sc2-app.js?v=pronunciation-nav-1"></script>
     <script src="korean-pronunciation-app.js?v=pronunciation-1"></script>
-    <script src="ai-chat.js?v=gemini-flash-1"></script>
+    <script src="study-ai-config.js?v=firebase-1"></script>
+    <script src="study-google-signin.js?v=firebase-1"></script>
+    <script src="ai-chat.js?v=firebase-1"></script>
   </body>
 </html>

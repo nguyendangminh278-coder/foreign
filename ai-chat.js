@@ -6,9 +6,17 @@
   const MODEL_KEY = "foreign.ai.gemini.model";
   const DEFAULT_MODEL = "gemini-3.6-flash";
   const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+  const GEMINI_ICON = "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png";
+  const KEY_PREFIX = "foreign.ai.gemini.personal.v1.";
+  const googleSignIn = window.StudyGoogleSignIn;
+  const canStoreKey = window.isSecureContext && /^https?:$/.test(location.protocol);
   const proxyEndpoint = typeof window.FOREIGN_AI_ENDPOINT === "string" ? window.FOREIGN_AI_ENDPOINT.trim() : "";
   const languageLabels = { zh: "Tiếng Trung", ko: "Tiếng Hàn", en: "Tiếng Anh", all: "Ngoại ngữ" };
   const state = {
+    profile: null,
+    auth: null,
+    authBusy: true,
+    authMessage: "",
     apiKey: "",
     model: readStoredModel(),
     messages: [],
@@ -16,7 +24,28 @@
     activeLanguage: "",
     sending: false,
     settingsOpen: false,
+    conversationVersion: 0,
   };
+
+  function readStorage(key) {
+    try { return localStorage.getItem(key) || ""; } catch { return ""; }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+      return true;
+    } catch { return false; }
+  }
+
+  function apiStorageKey() {
+    return KEY_PREFIX + (state.profile ? "firebase." + window.FOREIGN_FIREBASE_CONFIG.projectId + "." + state.profile.id : "guest");
+  }
+
+  function storedApiKey() {
+    return canStoreKey && !proxyEndpoint ? readStorage(apiStorageKey()) : "";
+  }
 
   function readStoredModel() {
     try {
@@ -56,16 +85,16 @@
     root.className = "study-ai";
     root.id = "studyAiRoot";
     root.innerHTML = `
-      <button class="study-ai-launcher" id="studyAiLauncher" type="button" aria-expanded="false" aria-controls="studyAiPanel">
-        <span class="study-ai-launcher-icon" aria-hidden="true"><i data-lucide="sparkles"></i></span>
-        <span><strong>Hỏi AI</strong><small>Trợ giảng ngoại ngữ</small></span>
+      <button class="study-ai-launcher" id="studyAiLauncher" type="button" aria-label="Mở trợ giảng Gemini" aria-expanded="false" aria-controls="studyAiPanel">
+        <span class="study-ai-launcher-icon" aria-hidden="true"><img src="${GEMINI_ICON}" width="30" height="30" alt="" /></span>
+        <span><strong>Gemini</strong><small>Trợ giảng ngoại ngữ</small></span>
       </button>
 
       <aside class="study-ai-panel" id="studyAiPanel" aria-label="Trợ giảng AI" hidden>
         <header class="study-ai-header">
           <div class="study-ai-brand">
-            <span aria-hidden="true"><i data-lucide="bot"></i></span>
-            <div><strong>Trợ giảng AI</strong><small id="studyAiLanguage">Đang học ngoại ngữ</small></div>
+            <span aria-hidden="true"><img src="${GEMINI_ICON}" width="26" height="26" alt="" /></span>
+            <div><strong>Trợ giảng Gemini</strong><small id="studyAiLanguage">Đang học ngoại ngữ</small></div>
           </div>
           <div class="study-ai-header-actions">
             <button type="button" data-ai-action="new" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới"><i data-lucide="square-pen"></i></button>
@@ -76,14 +105,22 @@
 
         <section class="study-ai-settings" id="studyAiSettings" hidden>
           <div class="study-ai-settings-head">
-            <div><small>Gemini Flash miễn phí</small><strong>Cài đặt API cho phiên này</strong></div>
+            <div><small>Trợ giảng Gemini</small><strong>Tài khoản và kết nối</strong></div>
             <span class="study-ai-security"><i data-lucide="shield-check"></i>Không ghi vào Git</span>
           </div>
-          <label class="study-ai-field" id="studyAiKeyField">
-            <span>Gemini API key</span>
-            <div><input id="studyAiApiKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" data-ai-action="toggle-key" aria-label="Hiện hoặc ẩn API key"><i data-lucide="eye"></i></button></div>
-            <small>Khóa chỉ nằm trong bộ nhớ của tab và mất khi tải lại trang.</small>
-          </label>
+          <div class="study-ai-account">
+            <strong id="studyAiAccountLabel">Tài khoản Google</strong>
+            <p id="studyAiAccountStatus" role="status"></p>
+            <button id="studyAiGoogleButton" class="study-google-button" type="button"></button>
+          </div>
+          <div id="studyAiKeyField">
+          <div class="study-ai-field">
+            <label for="studyAiApiKey">Gemini API key cá nhân</label>
+            <div><input id="studyAiApiKey" type="password" aria-describedby="studyAiKeyStatus" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza…" /><button type="button" data-ai-action="toggle-key" aria-label="Hiện hoặc ẩn API key"><i data-lucide="eye"></i></button></div>
+            <small id="studyAiKeyStatus"></small>
+          </div>
+            <label class="study-ai-remember"><input type="checkbox" id="studyAiRemember" /> Ghi nhớ khóa trên trình duyệt này</label>
+          </div>
           <label class="study-ai-field">
             <span>Model</span>
             <input id="studyAiModel" type="text" list="studyAiModels" autocomplete="off" spellcheck="false" />
@@ -95,9 +132,9 @@
           </label>
           <div class="study-ai-settings-actions">
             <button class="study-ai-text-button" type="button" data-ai-action="clear-key">Xóa khóa</button>
-            <button class="study-ai-save-button" type="button" data-ai-action="save-settings"><i data-lucide="plug-zap"></i>Kết nối</button>
+            <button class="study-ai-save-button" type="button" data-ai-action="save-settings"><i data-lucide="plug-zap"></i>Lưu cài đặt</button>
           </div>
-          <p class="study-ai-settings-note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Tạo Gemini API key miễn phí</a>. Free tier có giới hạn lượt dùng; khóa chỉ dùng trong tab này. Với website công khai nhiều người dùng, nên cấu hình backend proxy bằng <code>window.FOREIGN_AI_ENDPOINT</code>.</p>
+          <p class="study-ai-settings-note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Tạo khóa trong Google AI Studio</a>. Đăng nhập Google không tự cấp khóa. Chỉ ghi nhớ khóa trên thiết bị riêng; khóa lưu tại trình duyệt, không đồng bộ giữa các thiết bị.</p>
         </section>
 
         <div class="study-ai-connection" id="studyAiConnection" role="status"></div>
@@ -119,6 +156,10 @@
     resetConversation();
     updateLanguageUI();
     updateConnectionUI();
+    document.querySelectorAll(".study-google-button").forEach(button => {
+      button.addEventListener("click", toggleGoogleAccount);
+    });
+    connectAccount();
     refreshIcons();
   }
 
@@ -179,10 +220,81 @@
     state.settingsOpen = open;
     const settings = document.querySelector("#studyAiSettings");
     settings.hidden = !open;
+    if (open) updateAccountUI();
     if (open) window.requestAnimationFrame(() => {
       if (state.settingsOpen && !settings.contains(document.activeElement)) {
         document.querySelector("#studyAiApiKey")?.focus();
       }
+    });
+  }
+
+  async function connectAccount() {
+    state.authBusy = true;
+    state.authMessage = "";
+    updateAccountUI();
+    try {
+      state.auth = await googleSignIn.connect(changeProfile);
+    } catch (error) {
+      state.authMessage = location.protocol === "file:" ? "Mở website qua HTTPS hoặc localhost để đăng nhập." :
+        googleSignIn.message(error);
+      changeProfile(null);
+    } finally {
+      state.authBusy = false;
+      updateAccountUI();
+    }
+  }
+
+  async function toggleGoogleAccount() {
+    if (state.authBusy || state.sending) return;
+    if (!state.auth) return connectAccount();
+    state.authBusy = true;
+    state.authMessage = "";
+    updateAccountUI();
+    try {
+      if (state.profile) await state.auth.signOut();
+      else await state.auth.signIn();
+    } catch (error) {
+      state.authMessage = googleSignIn.message(error);
+    } finally {
+      state.authBusy = false;
+      updateAccountUI();
+    }
+  }
+
+  function changeProfile(profile) {
+    const changed = state.profile?.id !== profile?.id;
+    state.profile = profile;
+    if (changed || !state.apiKey) {
+      state.apiKey = storedApiKey();
+      updateConnectionUI();
+    }
+    if (changed) {
+      state.authMessage = "";
+      const field = document.querySelector("#studyAiApiKey");
+      field.type = "password";
+      field.value = "";
+      document.querySelector("#studyAiInput").value = "";
+      resetConversation();
+    }
+    updateAccountUI();
+  }
+
+  function updateAccountUI() {
+    const gate = document.querySelector("#gateAccount");
+    const message = state.authBusy ? "Đang kết nối Google…" : state.authMessage;
+    gate.hidden = location.protocol === "file:";
+    gate.querySelector("span").textContent = message || state.profile?.name || "";
+    document.querySelector("#studyAiAccountLabel").textContent = state.profile?.name || "Tài khoản Google";
+    document.querySelector("#studyAiAccountStatus").textContent = message || (state.profile ?
+      "Đã đăng nhập. Khóa được nhớ riêng cho tài khoản này trên trình duyệt." :
+      "Bạn đang dùng chế độ khách. Đăng nhập để lưu khóa riêng theo tài khoản.");
+    document.querySelectorAll(".study-google-button").forEach(button => {
+      button.hidden = location.protocol === "file:";
+      button.disabled = state.authBusy || state.sending;
+      button.textContent = state.profile ? "Đăng xuất" : !state.auth && !state.authBusy ? "Kết nối lại" : "Đăng nhập bằng Google";
+    });
+    document.querySelectorAll('#studyAiApiKey, [data-ai-action="save-settings"], [data-ai-action="clear-key"]').forEach(control => {
+      control.disabled = state.authBusy;
     });
   }
 
@@ -205,20 +317,26 @@
 
     if (candidate || state.model !== model) state.previousInteractionId = "";
     if (candidate) state.apiKey = candidate;
+    const remember = document.querySelector("#studyAiRemember").checked;
+    const stored = !proxyEndpoint && canStoreKey ? writeStorage(apiStorageKey(), remember ? state.apiKey : "") : false;
     state.model = model;
     saveModel(model);
     keyInput.value = "";
+    keyInput.type = "password";
     setSettingsOpen(false);
     updateConnectionUI();
-    addToast("Đã kết nối cho phiên hiện tại.");
+    addToast(proxyEndpoint ? "Đã lưu cài đặt." : remember && stored ? "Đã ghi nhớ khóa trên trình duyệt này." :
+      stored || !canStoreKey ? "Khóa đang dùng cho lần mở trang này." : "Không cập nhật được khóa đã lưu. Hãy kiểm tra cài đặt trình duyệt.");
   }
 
   function clearApiKey() {
+    const cleared = proxyEndpoint || !canStoreKey || writeStorage(apiStorageKey(), "");
     state.apiKey = "";
     state.previousInteractionId = "";
     document.querySelector("#studyAiApiKey").value = "";
+    document.querySelector("#studyAiApiKey").type = "password";
     updateConnectionUI();
-    addToast("Đã xóa API key khỏi bộ nhớ.");
+    addToast(cleared ? "Đã xóa API key của hồ sơ hiện tại." : "Không xóa được bản lưu. Hãy xóa dữ liệu của website trong trình duyệt.");
   }
 
   function toggleKeyVisibility() {
@@ -227,6 +345,13 @@
   }
 
   function updateConnectionUI() {
+    const saved = !!storedApiKey();
+    const remember = document.querySelector("#studyAiRemember");
+    remember.disabled = !canStoreKey;
+    remember.checked = saved;
+    document.querySelector("#studyAiKeyStatus").textContent = saved ? "Đã lưu khóa. Để trống nếu muốn giữ nguyên." :
+      state.apiKey ? "Khóa đang dùng cho lần mở trang này." : !canStoreKey ?
+        "Mở website qua HTTPS hoặc localhost để ghi nhớ khóa." : "Chưa có khóa được ghi nhớ.";
     if (proxyEndpoint) {
       showConnection(`Đã kết nối trợ giảng · ${state.model}`, "connected");
       document.querySelector("#studyAiKeyField").hidden = true;
@@ -255,6 +380,7 @@
   }
 
   function resetConversation() {
+    state.conversationVersion++;
     state.previousInteractionId = "";
     const language = currentLanguage();
     const label = languageLabels[language] || languageLabels.all;
@@ -342,12 +468,15 @@
       return;
     }
 
+    const version = state.conversationVersion;
     setSending(true);
     try {
       const answer = await requestAnswer(question);
+      if (version !== state.conversationVersion) return;
       if (answer.interactionId) state.previousInteractionId = answer.interactionId;
       state.messages.push({ role: "assistant", content: answer.text });
     } catch (error) {
+      if (version !== state.conversationVersion) return;
       state.messages.push({ role: "assistant", content: friendlyError(error), error: true });
     } finally {
       setSending(false);
@@ -357,6 +486,7 @@
 
   function setSending(sending) {
     state.sending = sending;
+    updateAccountUI();
     document.querySelector("#studyAiSend").disabled = sending;
     document.querySelector("#studyAiInput").disabled = sending;
     renderMessages();
