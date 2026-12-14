@@ -9,7 +9,10 @@
     <div class="sp-heading">
       <div><p class="eyebrow">IELTS Speaking · Forecast 01–04/2027</p><h2>Luyện nói mỗi ngày</h2></div>
       <div class="sp-goal"><strong id="sp-count"></strong><progress id="sp-progress" max="3" aria-label="Bài hôm nay"></progress></div>
+      ${button("exam","clipboard-check","Thi thử hằng ngày")}
     </div>
+    <section id="sp-exam-panel" hidden aria-label="Thi thử Speaking"></section>
+    <div id="sp-practice">
     <div id="sp-tabs" aria-label="Phần luyện nói">
       ${button("daily","sun","Hôm nay")}${button("1","messages-square","Part 1")}${button("2","notebook-pen","Part 2")}${button("3","message-circle","Part 3")}
     </div>
@@ -44,7 +47,7 @@
         <div class="sp-row sp-nav">${button("prev","arrow-left","Trước")}${button("done","check","Đã luyện")}${button("next","arrow-right","Tiếp")}</div>
       </div>
     </div>
-    <p class="sp-note">Bộ đề dự đoán để luyện tập, không phải đề thi chính thức. Đánh dấu đã luyện được lưu trên thiết bị. Nhận xét AI chỉ để tham khảo.</p>`;
+    <p class="sp-note">Bộ đề dự đoán để luyện tập, không phải đề thi chính thức. Đánh dấu đã luyện được lưu trên thiết bị. Nhận xét AI chỉ để tham khảo.</p></div>`;
 
   const key = "ielts.speaking.2027.v2";
   let completed;
@@ -230,7 +233,11 @@
     render();
   }
   for (const name of ["daily","1","2","3"]) $(name).onclick = () => selectMode(name);
-  document.querySelectorAll("[data-speak-start]").forEach(b => b.addEventListener("click", () => selectMode(b.dataset.speakStart)));
+  document.querySelectorAll("[data-speak-start]").forEach(b => b.addEventListener("click", () => {
+    const examMode = b.dataset.speakStart === "exam";
+    if (!switchExam(examMode)) return;
+    if (!examMode) selectMode(b.dataset.speakStart);
+  }));
   $("search").oninput = () => {
     library();
     $("list").scrollTop = 0;
@@ -293,7 +300,24 @@
     $("prompt").scrollIntoView({block:"center"});
   };
   const app = document.querySelector("#englishApp");
+  const exam = window.createIeltsExam($("exam-panel"));
+  function switchExam(show) {
+    if (show === $("practice").hidden) return true;
+    if (show) {
+      if (recorder.hasClip && !confirm("Chuyển sang thi thử sẽ bỏ bản thu đang luyện. Tiếp tục?")) return false;
+      leave();
+    } else if (!exam.close()) return false;
+    $("practice").hidden = show;
+    $("exam-panel").hidden = !show;
+    root.querySelector(".sp-goal").hidden = show;
+    root.querySelector(".sp-heading h2").textContent = show ? "Thi thử Speaking" : "Luyện nói mỗi ngày";
+    $("exam").lastChild.textContent = show ? "Về luyện từng câu" : "Thi thử hằng ngày";
+    if (show) exam.open();
+    return true;
+  }
+  $("exam").onclick = () => switchExam(!$("practice").hidden);
   function leave() {
+    exam.suspend();
     if (follow) render();
     else { clearAttempt(); resetTimer(); }
   }

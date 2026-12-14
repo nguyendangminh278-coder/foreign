@@ -90,6 +90,7 @@
               <button class="primary-button" type="button" data-open-english-tab="en-reading-process"><i data-lucide="book-open-text"></i><span>Mở Reading</span></button>
               <button class="secondary-button" type="button" data-open-english-tab="en-task1"><i data-lucide="pen-line"></i><span>Mở Writing</span></button>
               <button class="secondary-button" type="button" data-open-english-tab="en-speaking" data-speak-start="daily"><i data-lucide="mic"></i><span>Luyện nói hôm nay</span></button>
+              <button class="secondary-button" type="button" data-open-english-tab="en-speaking" data-speak-start="exam"><i data-lucide="clipboard-check"></i><span>Thi thử Speaking</span></button>
             </div>
           </div>
           <div class="ielts-hero-art" aria-label="Reading, Writing và Speaking">
