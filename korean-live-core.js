@@ -2,7 +2,7 @@
   "use strict";
   const clean = s=>typeof s==="string" ? s.trim().slice(0,600) : "";
   const korean = s=>/[가-힣]/.test(s);
-  const normalized = s=>s.replace(/[^가-힣0-9]/g,"");
+  const normalized = s=>s.normalize("NFC").toLowerCase().replace(/[^\p{L}0-9]/gu,"");
   function curriculum(lessons) {
     return lessons.map(l=>({
       id:l.id,topic:l.topic,grammar:l.grammar,
@@ -16,20 +16,25 @@
     catch {}
     if (!Array.isArray(data?.lines)) throw Error("Không đọc được phụ đề từ Gemini.");
     return data.lines.slice(0,12).flatMap(line=>{
-      const ko=clean(line?.ko), vi=clean(line?.vi);
-      if (!korean(ko) || !vi) return [];
-      const question=line.question===true || /[?？]$/.test(ko);
+      const source=(clean(line?.source)||clean(line?.ko)).normalize("NFC");
+      const hasKo=korean(source), hasLatin=/\p{Script=Latin}/u.test(source);
+      if (!hasKo && (!hasLatin || !["vi","mixed"].includes(line?.lang))) return [];
+      const lang=!hasKo?"vi":hasLatin?"mixed":"ko";
+      const vi=lang==="vi"?source:clean(line.vi);
+      if (!vi) return [];
+      const question=line.question===true || (line.question==null && lang==="ko" && /[?？]$/.test(source));
       let answer=null;
       if (question) {
-        const exact=lessons.find(l=>normalized(l.question.text)===normalized(ko));
+        const exact=lang==="ko" && lessons.find(l=>normalized(l.question.text)===normalized(source));
         const r=line.reply;
-        const source=lessons.find(l=>l.id===r?.lesson);
+        const lesson=lessons.find(l=>l.id===r?.lesson);
         if (exact) answer={...exact.sample,lesson:exact};
-        else if (source && korean(clean(r.ko)) && clean(r.vi) && clean(r.roman)) {
-          answer={text:clean(r.ko),romanization:clean(r.roman),meaning:clean(r.vi),lesson:source};
+        else if (lesson && korean(clean(r.ko)) && clean(r.vi) && clean(r.roman)) {
+          answer={text:clean(r.ko),romanization:clean(r.roman),meaning:clean(r.vi),lesson};
         }
       }
-      return [{ko,vi,question,answer}];
+      const offsetMs=Number.isFinite(line.offsetMs)?Math.max(0,line.offsetMs):0;
+      return [{source,lang,vi,question,answer,offsetMs}];
     });
   }
   function validateStream(stream, tabOnly) {
@@ -52,17 +57,18 @@
     function update(){status(!!active,queue.length,skipped);}
     async function drain() {
       if (active || closed || !queue.length) return;
-      const {pcm,at}=queue.shift();
+      const {pcm,at,overlapMs,forced}=queue.shift();
       const ctrl=active=new AbortController();
       const timer=setTimeout(()=>ctrl.abort(),18000);
       update();
       try {
-        const result=await window.koreanLiveCoach.translate(window.studyPcm16kBase64(pcm),material,previous.slice(),ctrl.signal);
+        const result=await window.koreanLiveCoach.translate(window.studyPcm16kBase64(pcm),material,previous.slice(),ctrl.signal,{overlapMs,forced});
         if (closed) return;
         for (const line of parse(result,lessons)) {
-          display(line,at);
-          previous.push(line.ko);
-          if (previous.length>2) previous.shift();
+          if (overlapMs && line.offsetMs<overlapMs && normalized(line.source)===normalized(previous.at(-1)||"")) continue;
+          display(line,at+Math.min(line.offsetMs/1000,pcm.length/16000));
+          previous.push(line.source);
+          if (previous.length>4) previous.shift();
         }
       } catch(error) {
         if (!closed) {

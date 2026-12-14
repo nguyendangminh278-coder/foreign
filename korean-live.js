@@ -11,7 +11,7 @@
   app.appendChild(root);
   root.innerHTML=`
     <header class="kl-head">
-      <div><p class="eyebrow">한국어 → Tiếng Việt</p><h2>Dịch lớp học trực tiếp</h2></div>
+      <div><p class="eyebrow">Tiếng Hàn · Tiếng Việt</p><h2>Dịch lớp học trực tiếp</h2></div>
       <button type="button" id="kl-settings"><i data-lucide="settings-2"></i>Cài đặt Gemini</button>
     </header>
     <section class="kl-tools">
@@ -36,8 +36,8 @@
           <button type="button" id="kl-clear" disabled>Xóa phiên</button></div>
         <div id="kl-log" role="log" aria-label="Phụ đề tiếng Hàn và tiếng Việt" tabindex="0"></div>
         <div id="kl-empty"><i data-lucide="audio-lines"></i><strong>Chưa có lời thoại</strong>
-          <p>Phụ đề xuất hiện theo từng đoạn nói, có thể trễ vài giây.</p>
-          <button type="button" id="kl-demo">Xem ví dụ từ bài học</button>
+          <p>Giữ nguyên lời Việt, dịch phần tiếng Hàn. Phụ đề có thể trễ vài giây.</p>
+          <button type="button" id="kl-demo">Xem ví dụ song ngữ</button>
         </div>
         <button type="button" id="kl-latest" hidden>Xuống câu mới nhất ↓</button>
       </section>
@@ -47,7 +47,7 @@
         <p class="kl-foot">Chọn một câu hỏi trong phụ đề để xem lại. Đây là câu mẫu, không tự gửi vào lớp.</p>
       </aside>
     </div>
-    <p class="kl-foot">Chỉ dùng khóa thuộc gói miễn phí nếu bạn không muốn phát sinh phí. Live dùng Gemini 3.5 Flash-Lite theo hạn mức và chính sách dữ liệu của Google. Trang không gửi hình ảnh, không dùng micro, không lưu bản thu. Tối đa 200 dòng gần nhất chỉ nằm trong phiên này.</p>`;
+    <p class="kl-foot">Chỉ dùng khóa thuộc gói miễn phí nếu bạn không muốn phát sinh phí. Live dùng Gemini 3.8 Flash, dự phòng 3.5 Flash-Lite, theo hạn mức và chính sách dữ liệu của Google. Trang không gửi hình ảnh, không dùng micro, không lưu bản thu. Tối đa 200 dòng gần nhất chỉ nằm trong phiên này.</p>`;
   const $=id=>root.querySelector("#kl-"+id);
   const clock=seconds=>[Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,"0")).join(":");
   const lessonLabel=l=>l.level+" · Bài "+l.number+" · "+l.topic;
@@ -86,7 +86,10 @@
   function display(line,at){
     const stick=nearEnd(), stamp=example?"Ví dụ":clock(at);
     const el=node(line.question?"button":"article","");
-    el.append(node("small",stamp+(line.question?" · Câu hỏi ↗":"")),node("strong",line.ko,"ko"),node("span",line.vi));
+    const label={vi:"Việt",ko:"Hàn",mixed:"Hàn + Việt"}[line.lang];
+    el.append(node("small",stamp+" · "+label+(line.question?" · Câu hỏi ↗":"")),
+      node("strong",line.source,line.lang==="ko"?"ko":"vi"));
+    if (line.vi!==line.source) el.append(node("span",line.vi,"vi"));
     if (line.question) {
       el.type="button";
       el.onclick=()=>showReply(line,stamp);
@@ -168,7 +171,7 @@
       const ctx=s.context=new AudioContext();
       await ctx.resume();
       if (s!==session) return;
-      await ctx.audioWorklet.addModule("korean-live-worklet.js?v=ko-live-1");
+      await ctx.audioWorklet.addModule("korean-live-worklet.js?v=ko-bilingual-1");
       if (s!==session) return;
       const processor=s.worklet=new AudioWorkletNode(ctx,"korean-speech",{channelCount:1,channelCountMode:"explicit",outputChannelCount:[1]});
       s.input=ctx.createMediaStreamSource(new MediaStream([audio]));
@@ -193,9 +196,15 @@
     }
   }
   $("demo").onclick=()=>{
-    const l=lessons[Math.floor(Math.random()*lessons.length)];
+    const l=lessons.find(l=>l.id==="SC1-5");
     example=true;
-    display({ko:l.question.text,vi:l.question.meaning,question:true,answer:{...l.sample,lesson:l}},0);
+    const lines=[
+      {lang:"vi",source:"Mình cùng ôn lại bài về hoạt động hằng ngày nhé.",question:false},
+      {lang:"mixed",source:"Cô lấy ví dụ: 공원에서 산책해요.",vi:"Cô lấy ví dụ: Tôi đi dạo ở công viên.",question:false},
+      {lang:"ko",source:l.question.text,vi:l.question.meaning,question:true}
+    ];
+    for(const line of core.parse(JSON.stringify({lines}),lessons)) display(line,0);
+    log.scrollTop=0;
   };
   $("source").onchange=help;
   $("settings").onclick=()=>window.speakingCoach.settings();
