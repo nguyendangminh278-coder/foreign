@@ -15,9 +15,9 @@
     </div>
     <div class="sp-columns">
       <aside class="sp-library">
-        <h3 id="sp-group"></h3>
+        <h3 id="sp-group" aria-live="polite"></h3>
         <input type="search" id="sp-search" aria-label="Tìm chủ đề hoặc câu hỏi" placeholder="Tìm chủ đề, câu hỏi…" />
-        <div id="sp-list"></div>
+        <div id="sp-list" role="group" aria-labelledby="sp-group"></div>
       </aside>
       <div class="sp-workspace">
         <article class="sp-question">
@@ -72,20 +72,37 @@
     part === 2 ? data.cards[t].title : data.cards[t].questions[i];
   function library() {
     const today = mode === "daily";
-    $("group").textContent = today ? "Ba lượt hôm nay" : bank().length + (mode === "1" ? " chủ đề" : " bộ đề");
     $("search").hidden = today;
     const query = $("search").value.trim().toLowerCase();
     const nodes = [];
+    let group, matches = 0;
     (today ? daily : bank()).forEach((row, n) => {
       if (!today && ![row.title, row.group, ...row.questions, ...(row.cues || [])].join(" ").toLowerCase().includes(query)) return;
+      if (!today && row.group !== group) {
+        group = row.group;
+        const heading = document.createElement("h4");
+        heading.textContent = group;
+        nodes.push(heading);
+      }
+      matches++;
       const item = document.createElement("button");
       item.type = "button";
       item.setAttribute("aria-current", String(n === (today ? index : topic)));
       const tag = document.createElement("small");
       const done = today ? completed.has(day + ":" + id(row)) : Array.from({length: mode === "2" ? 1 : row.questions.length},
         (_, i) => completed.has(id([+mode,n,i]))).every(Boolean);
-      tag.textContent = (done ? "✓ " : "") + (today ? "PART " + row[0] : pad(n+1) + " · " + row.group);
-      item.append(tag, today ? label(row) : row.title);
+      tag.textContent = today ? "Part " + row[0] : pad(n+1);
+      const title = document.createElement("span");
+      title.lang = "en";
+      title.textContent = today ? label(row) : row.title;
+      item.append(tag, title);
+      if (done) {
+        const check = document.createElement("span");
+        check.className = "sp-check";
+        check.textContent = "✓";
+        check.setAttribute("aria-label","Đã luyện");
+        item.append(check);
+      }
       item.onclick = () => {
         if (today) index = n;
         else {
@@ -93,9 +110,12 @@
           index = mode === "2" || !query ? 0 : Math.max(0, row.questions.findIndex(q => q.toLowerCase().includes(query)));
         }
         render();
+        $("list").querySelector('[aria-current="true"]')?.focus({preventScroll:true});
       };
       nodes.push(item);
     });
+    $("group").textContent = today ? "Ba lượt hôm nay" :
+      (query ? matches + "/" : "") + bank().length + (mode === "1" ? " chủ đề" : " bộ đề");
     $("list").replaceChildren(...nodes);
     if (!nodes.length) $("list").textContent = "Không tìm thấy chủ đề.";
   }
@@ -177,6 +197,15 @@
     for (const name of ["daily","1","2","3"]) $(name).setAttribute("aria-pressed", String(name === mode));
     resetTimer();
     progress();
+    // Keep the chosen row in view without moving the whole lesson.
+    const list = $("list");
+    const active = list.querySelector('[aria-current="true"]');
+    if (active) {
+      const top = active.offsetTop;
+      const bottom = top + active.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
   }
   function move(step) {
     const size = count();
@@ -188,7 +217,6 @@
       $("search").value = "";
     }
     render();
-    $("list").querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"});
     $("prompt").scrollIntoView({block:"center"});
   }
   function selectMode(name) {
@@ -203,7 +231,10 @@
   }
   for (const name of ["daily","1","2","3"]) $(name).onclick = () => selectMode(name);
   document.querySelectorAll("[data-speak-start]").forEach(b => b.addEventListener("click", () => selectMode(b.dataset.speakStart)));
-  $("search").oninput = library;
+  $("search").oninput = () => {
+    library();
+    $("list").scrollTop = 0;
+  };
   $("next").onclick = () => move(1);
   $("prev").onclick = () => move(-1);
   $("done").onclick = () => mark($("done").getAttribute("aria-pressed") === "true");
