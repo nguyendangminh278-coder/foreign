@@ -215,7 +215,7 @@
     close();
     if (!term) return $("term").focus();
     const request = pending = new AbortController();
-    const timer = setTimeout(()=>request.abort(),45000);
+    const timer = setTimeout(()=>request.abort(),65000);
     $("find").disabled = true;
     $("status").textContent = "Đang dịch và ghép chủ đề Speaking…";
     try {

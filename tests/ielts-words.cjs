@@ -65,3 +65,21 @@ test("Lookup uses the existing Gemini session without other chat messages",async
   assert.equal(service.owner,"demo");
   assert.equal(await service.lookup("wonderful",["Hometown"]),'{"entries":[]}');
 });
+
+test("Dictionary can switch models on timeout but never retries a cancelled lookup",async()=>{
+  const document = {readyState:"loading",querySelector:()=>null,addEventListener(){}};
+  const calls = [];
+  const fetch = async (_,opts)=>{
+    calls.push(JSON.parse(opts.body).model);
+    if (opts.signal.aborted) throw Error("timeout");
+    return {ok:true,json:async()=>({output_text:"OK"})};
+  };
+  const src = fs.readFileSync("ai-chat.js","utf8").replace("if (document.readyState","window.mockState=state; if (document.readyState");
+  const fakeSignal = {any:AbortSignal.any,timeout:()=>calls.length ? new AbortController().signal : AbortSignal.abort()};
+  vm.runInNewContext(src,{document,window,fetch,AbortSignal:fakeSignal});
+  Object.assign(window.mockState,{authBusy:false,apiKey:"test"});
+  const query = signal=>window.englishDictionary.lookup("look up",["Work"],signal);
+  assert.equal(await query(new AbortController().signal),"OK");
+  await assert.rejects(query(AbortSignal.abort()));
+  assert.deepEqual(calls,["gemini-4-hydrogen","gemini-3.8-flash"]);
+});

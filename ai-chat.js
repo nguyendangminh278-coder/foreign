@@ -685,21 +685,25 @@
   }
 
   const cooldown = new Map();
-  async function sendGemini(requestBody, signal) {
+  async function sendGemini(requestBody, signal, attemptMs = 0) {
     const version = state.keyVersion;
     const automatic = requestBody.model === DEFAULT_MODEL;
     const order = automatic ? [...models.keys()].filter(id => (cooldown.get(id) || 0) <= Date.now()) : [requestBody.model];
     if (!order.length) order.push(...models.keys());
     for (const model of order) {
       if (signal?.aborted || version !== state.keyVersion) throw new Error("Đã đổi phiên.");
+      const timed = automatic && attemptMs && model !== order.at(-1) && typeof AbortSignal !== "undefined" && AbortSignal.any && AbortSignal.timeout;
+      const deadline = timed ? AbortSignal.timeout(attemptMs) : null;
+      const attempt = deadline && signal ? AbortSignal.any([signal, deadline]) : deadline || signal;
       try {
-        const result = await callModel({ ...requestBody, model }, signal);
+        const result = await callModel({ ...requestBody, model }, attempt);
         if (version !== state.keyVersion) throw new Error("Đã đổi phiên.");
         state.lastModel = model;
         if (document.querySelector("#studyAiConnection")) showConnection("Gemini · " + modelName(), "connected");
         return result;
       } catch (error) {
-        if (!automatic || ![404, 429, 500, 502, 503, 504].includes(error.status)) throw error;
+        if (signal?.aborted || version !== state.keyVersion) throw error;
+        if (!automatic || (!deadline?.aborted && ![404, 429, 500, 502, 503, 504].includes(error.status))) throw error;
         cooldown.set(model, Date.now() + (error.status === 429 ? 300000 : 90000));
         if (model === order.at(-1)) throw error;
       }
@@ -738,7 +742,7 @@
           model:state.model, system_instruction:instructions, store:false,
           input:[{type:"text",text:JSON.stringify({term,topics:topics.map((t,i)=>[i,t])})}],
           generation_config:{thinking_level:"low",max_output_tokens:4096},
-        },signal);
+        },signal,14000);
         return response.text;
       } catch (error) { throw new Error(friendlyError(error)); }
     },
