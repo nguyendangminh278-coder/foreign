@@ -25,6 +25,7 @@
           <h3 id="sp-prompt" lang="en" aria-live="polite"></h3>
           <ul id="sp-cues" lang="en"></ul>
           <p id="sp-guide"></p>
+          <div id="sp-words"></div>
           <div class="sp-row">${button("listen","volume-2","Nghe đề")}${button("timer","timer","Bấm giờ")}${button("reset","rotate-ccw","Đặt lại")}</div>
         </article>
         <section class="sp-response">
@@ -158,6 +159,7 @@
     if (!follow) history = [];
     const [part, t, q] = current();
     const card = part === 1 ? data.topics[t] : data.cards[t];
+    window.ieltsWords?.speaking(part, t);
     $("part").textContent = "Part " + part + " · " + (follow ? "Hỏi tiếp" :
       part === 1 ? card.title + " · " + (q+1) + "/4" : card.group + " · Thẻ " + pad(t+1) + (part === 3 ? " · " + (q+1) + "/6" : ""));
     $("prompt").textContent = follow || label(current());

@@ -58,7 +58,7 @@
     <header class="app-header course-header ielts-header">
       <div class="brand">
         <span class="course-logo english-logo" aria-hidden="true">IE</span>
-        <div><h1>Sổ học tiếng Anh</h1><p>Reading · Writing · Speaking</p></div>
+        <div><h1>Sổ học tiếng Anh</h1><p>Reading · Writing · Speaking · Từ vựng</p></div>
       </div>
       <button class="language-switch" type="button" data-switch-language>
         <i data-lucide="languages"></i><span>Đổi ngôn ngữ</span>
@@ -76,6 +76,8 @@
         <button class="course-tab" type="button" data-english-tab="en-reading"><i data-lucide="book-open-text"></i><span>Reading</span></button>
         <button class="course-tab" type="button" data-english-tab="en-writing"><i data-lucide="pen-line"></i><span>Writing</span></button>
         <button class="course-tab" type="button" data-english-tab="en-speaking"><i data-lucide="mic"></i><span>Speaking</span></button>
+        <button class="course-tab" type="button" data-english-tab="en-words"><i data-lucide="book-marked"></i><span>Sổ từ</span></button>
+        <button class="course-tab" type="button" data-english-tab="en-flash"><i data-lucide="layers"></i><span>Flashcard</span></button>
       </nav>
 
       <section class="course-view active" id="en-overview">
@@ -153,6 +155,8 @@
       </section>
 
       <section class="course-view" id="en-speaking" aria-label="IELTS Speaking"></section>
+      <section class="course-view ew" id="en-words" aria-label="Sổ từ tiếng Anh"></section>
+      <section class="course-view ew" id="en-flash" aria-label="Flashcard tiếng Anh"></section>
       <section class="course-view english-section-view" id="en-reading">
         <div class="section-head english-section-head">
           <div><p class="eyebrow">Reading</p><h2>Đọc có chiến lược, tìm đúng thông tin</h2></div>
