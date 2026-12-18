@@ -723,6 +723,10 @@
     return parseResponse(response);
   }
 
+  window.studyRoadmapAccount = {
+    get owner() { return state.profile?.name || ""; },
+    get store() { return state.profile?.roadmap; }
+  };
   // The vocabulary panel only gets a storage namespace and a bounded dictionary request.
   window.englishDictionary = {
     get owner() { return state.profile?.id || "guest"; },

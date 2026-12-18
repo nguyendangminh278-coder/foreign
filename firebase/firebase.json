@@ -1,0 +1,6 @@
+{
+  "database": {
+    "instance": "sohocngoaingu-default-rtdb",
+    "rules": "database.rules.json"
+  }
+}

@@ -73,6 +73,7 @@
     <main class="app-shell course-shell ielts-shell">
       <nav class="course-tabbar ielts-tabbar" aria-label="Khu vực học tiếng Anh">
         <button class="course-tab active" type="button" data-english-tab="en-overview"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></button>
+        <button class="course-tab" type="button" data-english-tab="en-roadmap"><i data-lucide="calendar-days"></i><span>Lộ trình</span></button>
         <button class="course-tab" type="button" data-english-tab="en-reading"><i data-lucide="book-open-text"></i><span>Reading</span></button>
         <button class="course-tab" type="button" data-english-tab="en-writing"><i data-lucide="pen-line"></i><span>Writing</span></button>
         <button class="course-tab" type="button" data-english-tab="en-speaking"><i data-lucide="mic"></i><span>Speaking</span></button>
@@ -81,6 +82,7 @@
       </nav>
 
       <section class="course-view active" id="en-overview">
+        <button type="button" data-open-english-tab="en-roadmap" id="plan-widget" hidden></button>
         <div class="dashboard-band ielts-hero">
           <div>
             <p class="eyebrow">English notebook · IELTS</p>
@@ -155,6 +157,7 @@
         </details>
       </section>
 
+      <section class="course-view" id="en-roadmap" aria-label="Lộ trình IELTS"></section>
       <section class="course-view" id="en-speaking" aria-label="IELTS Speaking"></section>
       <section class="course-view ew" id="en-words" aria-label="Sổ từ tiếng Anh"></section>
       <section class="course-view ew" id="en-flash" aria-label="Flashcard tiếng Anh"></section>

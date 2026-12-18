@@ -18,6 +18,43 @@
     return { ...auth, initializeApp: app.initializeApp };
   }
 
+  async function roadmapStore(auth, user, database) {
+    const api = await database();
+    function check() {
+      if (!user || auth.currentUser !== user) throw new Error("Phiên đăng nhập đã thay đổi.");
+    }
+    check();
+    const db = api.getDatabase(auth.app, "https://sohocngoaingu-default-rtdb.asia-southeast1.firebasedatabase.app");
+    const path = "studyRoadmaps/" + user.uid + "/ielts";
+    const plan = api.ref(db, path + "/plan");
+    return {
+      async read() {
+        check();
+        const data = (await api.get(plan)).val();
+        check();
+        return data && JSON.parse(data);
+      },
+      async create(value) {
+        check();
+        // Server-side rules reject overwriting an existing plan, even from another device.
+        await api.set(plan, JSON.stringify(value));
+        check();
+      },
+      subscribe(update, onError) {
+        check();
+        return api.onValue(api.ref(db, path + "/progress"), snap => {
+          if (auth.currentUser === user) update(snap.val() || {});
+        }, onError);
+      },
+      async save(field, value) {
+        check();
+        if (!/^(done|note|week)_[0-9]{1,3}$/.test(field)) throw Error("Mục không hợp lệ.");
+        await api.set(api.ref(db, path + "/progress/" + field), value || null);
+        check();
+      }
+    };
+  }
+
   // Keep the database reference bound to the signed-in user, never a caller-supplied UID.
   async function keyStore(auth, user, database) {
     const api = await database();
@@ -60,6 +97,7 @@
         onProfile(user ? {
           id: user.uid,
           name: user.displayName || user.email || "Tài khoản Google",
+          roadmap: () => roadmapStore(auth, user, database),
           keyStore: () => keyStore(auth, user, database),
         } : null);
         resolve({

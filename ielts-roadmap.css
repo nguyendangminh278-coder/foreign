@@ -1,0 +1,80 @@
+#englishApp .ielts-tabbar{grid-template-columns:repeat(7,minmax(0,1fr))}
+#englishApp #plan-widget[hidden]{display:none!important}
+#englishApp #plan-widget,#englishApp #en-roadmap{
+  --ink:#233d58;--line:#ccdae6;--muted:#49637a;--mint:#dff5ec;
+  color:var(--ink);line-height:1.5;text-align:left;overflow-wrap:anywhere
+}
+#englishApp #plan-widget{
+  display:flex;justify-content:space-between;align-items:center;width:100%;gap:14px;
+  margin-bottom:16px;padding:14px 18px;background:#e7f7f0;border:1px solid #9ecabf;
+  border-left:5px solid #448570;cursor:pointer;font-size:1rem
+}
+#plan-widget strong,#en-roadmap strong,#en-roadmap small{display:block}
+#plan-widget span:last-child{flex:none}
+#en-roadmap :is(h2,h3,p){margin:0;color:inherit;line-height:1.4}
+#en-roadmap h2{font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.035em}
+#en-roadmap h2 span{color:#326c64;white-space:nowrap}
+#en-roadmap h3{font-size:1.15rem;margin:6px 0}
+#en-roadmap small,#plan-widget small{color:var(--muted);font-size:.87rem;font-weight:550}
+#en-roadmap .rp-card{background:white;padding:clamp(14px,2vw,24px);border:1px solid var(--line);min-width:0}
+#en-roadmap .rp-banner{background:linear-gradient(112deg,#e1f6ef,#edf4ff);display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:center;margin-bottom:16px}
+#en-roadmap progress{width:100%;height:10px;display:block;accent-color:#327965;margin:8px 0}
+#en-roadmap .rp-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+#en-roadmap aside,#en-roadmap .rp-empty{display:grid;gap:16px;min-width:0}
+#en-roadmap aside p{margin:12px 0;font-size:.94rem}
+#en-roadmap .rp-review{background:#f6f2ff}
+#en-roadmap :is(button,select,textarea,input[type=file]){font:inherit;line-height:1.35;min-width:0;max-width:100%;min-height:42px;padding:9px 12px;background:white;border:1px solid #b7ccdb;color:var(--ink);box-sizing:border-box}
+#en-roadmap :is(button,select,summary){cursor:pointer}
+#en-roadmap button{font-size:.91rem;font-weight:650}
+#en-roadmap :is(button:hover,button[aria-pressed=true]){background:#e1f4ed;border-color:#639588}
+#en-roadmap :focus-visible{outline:3px solid #3889aa;outline-offset:2px}
+#en-roadmap .rp-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
+#en-roadmap .rp-tools select{font-size:.94rem;flex:1}
+#en-roadmap #rp-filter{max-width:150px;margin-left:auto}
+#en-roadmap .rp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 16px}
+#en-roadmap .rp-days button{padding:8px 1px;display:grid;gap:3px;justify-items:center}
+#en-roadmap .rp-days b{font-size:1.2rem}
+#en-roadmap .rp-days span{font-size:.75rem}
+#en-roadmap .rp-days [aria-pressed=true]{background:#275f60;color:#fff}
+#en-roadmap .rp-days [aria-pressed=true] small{color:#fff}
+#en-roadmap .rp-task{--accent:#e9f1fe;margin:10px 0;padding:12px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-left:5px solid var(--accent)}
+#en-roadmap [data-skill=R]{--accent:#daf3e8}
+#en-roadmap [data-skill=S]{--accent:#ffe2ea}
+#en-roadmap [data-skill=W]{--accent:#eae2ff}
+#en-roadmap [data-skill=G]{--accent:#ffedce}
+#en-roadmap [data-skill=M]{--accent:#faefb9}
+#en-roadmap [type=checkbox]{width:22px;height:22px;accent-color:#287863;margin:2px 0;cursor:pointer}
+#en-roadmap .rp-task summary{list-style:none;position:relative;padding-right:20px}
+#en-roadmap .rp-task summary::after{content:"+";position:absolute;right:0;top:0;font-size:1.3rem}
+#en-roadmap .rp-task details[open] summary::after{content:"−"}
+#en-roadmap .rp-time{font-size:.86rem;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+#en-roadmap .rp-time b{display:inline-block;background:var(--accent);padding:2px 7px;margin-left:4px;color:#2d4b59}
+#en-roadmap .rp-task strong{margin-top:6px;font-size:1rem}
+#en-roadmap .rp-done{background:#f6fbf9}
+#en-roadmap .rp-done strong{text-decoration:line-through;color:#58736f}
+#en-roadmap .rp-task :is(p,small,button){margin-top:10px}
+#en-roadmap .rp-note{display:flex;align-items:end;gap:6px;margin-top:12px}
+#en-roadmap .rp-note label{flex:1;min-width:0;font-size:.9rem;font-weight:650}
+#en-roadmap textarea{display:block;width:100%;resize:vertical;margin-top:5px;font-size:1rem;font-weight:400}
+#en-roadmap .rp-note button{background:#285f60;color:white}
+#en-roadmap aside summary{padding:10px 0;border-top:1px solid var(--line);font-weight:650}
+@media(max-width:880px){
+  #englishApp .ielts-tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #englishApp .ielts-tabbar [data-english-tab=en-roadmap]{grid-column:span 2}
+  #en-roadmap .rp-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  #englishApp .ielts-tabbar .course-tab{font-size:.78rem;padding:5px 2px;min-height:54px}
+  #englishApp #plan-widget{font-size:.91rem;flex-wrap:wrap;gap:6px}
+  #en-roadmap .rp-card{padding:12px}
+  #en-roadmap .rp-banner{grid-template-columns:minmax(0,1fr);gap:8px}
+  #en-roadmap .rp-days{gap:3px}
+  #en-roadmap .rp-days small,#en-roadmap .rp-days span{font-size:.7rem}
+  #en-roadmap .rp-days b{font-size:1.04rem}
+  #en-roadmap .rp-tools :is(button,select){padding:7px 6px;font-size:.82rem}
+  #en-roadmap .rp-task{padding:10px 8px;gap:6px}
+  #en-roadmap .rp-note{display:grid}
+  #en-roadmap .rp-note button{margin:0}
+  #en-roadmap .rp-time b{font-size:.75rem}
+  #en-roadmap .rp-task strong{font-size:.93rem}
+}
