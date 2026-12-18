@@ -22,9 +22,13 @@ function load(lang) {
 }
 let processor;
 const clips=[];
+const realtime=process.argv.includes("--realtime");
 const ctx={sampleRate:16000,currentTime:0,AudioWorkletProcessor:class {
-  port={postMessage:m=>{if(m.pcm)clips.push([m.at,m.at+m.pcm.length/16000]);}};
-},registerProcessor:(_,C)=>{processor=new C();}};
+  port={postMessage:m=>{
+    if(m.pcm)clips.push([m.at,m.at+m.pcm.length/16000]);
+    if(m.commit)clips.push([m.at,m.end]);
+  }};
+},registerProcessor:(_,C)=>{processor=new C({processorOptions:{realtime}});}};
 vm.runInNewContext(fs.readFileSync("korean-live-worklet.js","utf8"),ctx);
 function feed(a){
   for(let i=0;i<a.length;i+=128){

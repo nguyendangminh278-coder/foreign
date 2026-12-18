@@ -21,8 +21,12 @@ function speechScore(x,energy,mean) {
 }
 // Capture mono audio without playing the meeting back or relying on tab timers.
 class KoreanSpeech extends AudioWorkletProcessor {
-  constructor() {
+  constructor(options) {
     super();
+    this.realtime=!!options?.processorOptions?.realtime;
+    this.streamPCM=!!options?.processorOptions?.streamPCM;
+    this.packet=new Int16Array(1536);
+    this.cursor=0;
     this.pending = [];
     this.phase = this.sum = this.count = 0;
     this.frames = [];
@@ -51,6 +55,15 @@ class KoreanSpeech extends AudioWorkletProcessor {
   }
   // 32 ms frames. Retain onset and allow short hesitations during language switches.
   frame(samples) {
+    // Three 32 ms frames per packet. Google transcribes the continuous stream.
+    if(this.streamPCM){
+      for(const sample of samples) this.packet[this.cursor++]=Math.min(32767,Math.max(-32768,Math.round(sample*32768)));
+      if(this.cursor===this.packet.length){
+        this.port.postMessage({packet:this.packet},[this.packet.buffer]);
+        this.packet=new Int16Array(1536);
+        this.cursor=0;
+      }
+    }
     let power = 0;
     for (const v of samples) power += v*v;
     const rms = Math.sqrt(power/samples.length);
@@ -75,6 +88,17 @@ class KoreanSpeech extends AudioWorkletProcessor {
       return;
     }
     this.talking++;
+    if (this.realtime) {
+      // Audio is already streaming via WebRTC. Only notify the client of boundaries.
+      if (this.quiet<10 && this.talking<375) return;
+      if (this.loud>=3) this.port.postMessage({
+        commit:true,at:Math.max(0,currentTime-this.talking*.032),
+        end:currentTime-this.quiet*.032,forced:this.quiet<10
+      });
+      this.frames=[];
+      this.talking=this.quiet=this.loud=0;
+      return;
+    }
     const forced=this.talking>=230 && this.quiet<10;
     if (this.quiet<17 && this.talking<230) return;
     if (this.loud>=3) {

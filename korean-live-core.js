@@ -43,8 +43,11 @@
     video.enabled=false;
     if (tabOnly && video.getSettings().displaySurface!=="browser")
       throw Error("Hãy chọn đúng một thẻ cuộc họp, không chọn cửa sổ hoặc màn hình.");
+    if (!tabOnly && video.getSettings().displaySurface==="browser")
+      throw Error("Zoom trên máy tính cần cửa sổ ứng dụng có âm thanh hoặc toàn màn hình kèm âm thanh hệ thống.");
     if (!audio || audio.readyState==="ended")
-      throw Error("Không có âm thanh. Chọn lại nguồn và bật “Chia sẻ âm thanh”. Nếu không có tùy chọn này, hãy mở cuộc họp trong Chrome hoặc Edge trên máy tính.");
+      throw Error(tabOnly?"Không có âm thanh. Chọn thẻ Google Meet và bật chia sẻ âm thanh thẻ.":
+        "Không có âm thanh. Chọn toàn màn hình và bật chia sẻ âm thanh hệ thống cho Zoom.");
     return audio;
   }
   // One request in flight, at most two more awaiting translation. Never let stale

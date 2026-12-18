@@ -1,6 +1,21 @@
 # Live Hàn – Việt
 
-Dịch Live có hai bước độc lập. Mô hình nhỏ trong AudioWorklet chỉ nhận biết có tiếng nói. Gemini nhận đoạn WAV, tối đa bốn câu trước và dữ liệu gợi ý SC1/SC2; mô hình này mới chép tiếng Hàn, tiếng Việt, dịch và gợi ý. Không dùng nội dung cuộc họp để huấn luyện bộ tách tiếng. Không có máy chủ Whisper chạy trên GitHub Pages.
+## Trò chuyện trên Windows
+
+1. Dùng Node.js 22 trở lên. Mở **Korean-Live.cmd** trong thư mục dự án. Khi chưa có OPENAI_API_KEY hoặc .env.local, cửa sổ hỏi khóa riêng của bạn. Nhập ở cửa sổ này (ẩn ký tự, chỉ dùng trong phiên) hoặc nhấn Enter để thử giao diện không cần khóa. Không dán khóa vào chat hoặc mã web.
+2. Giữ cửa sổ mở. Trang [Dịch Live](http://127.0.0.1:4174/#ko-live) chạy trên máy này, không dùng cấu hình Gemini của tên miền GitHub Pages. Không dùng máy chủ tệp chung để phục vụ thư mục có chứa khóa. Không dùng chung máy chủ với người khác.
+3. Chọn **Google Meet trên web** để chia sẻ đúng thẻ cuộc họp và âm thanh thẻ. Với **Zoom trên máy tính**, dùng cửa sổ Zoom có âm thanh hoặc toàn màn hình kèm âm thanh hệ thống. Trường hợp thứ hai có thể gửi cả thông báo và âm thanh ứng dụng khác. Trình duyệt không xác minh tên ứng dụng; tự kiểm tra nguồn trước khi chia sẻ. Không dùng micro.
+4. Sau khi mọi người đồng ý, xác nhận và bấm **Bật Live**. Khi thấy **Đang nghe**, nhờ người ở đầu bên kia hỏi “공원에서 뭐 해요?”. Trang không tự nói hay gửi câu trả lời cho người khác. Tra nhanh và ví dụ dùng được khi chưa có khóa. Khi xong bấm **Dừng Live**, sau đó Ctrl+C để tắt máy chủ.
+
+## OpenAI
+
+Máy chủ chỉ lắng nghe 127.0.0.1:4174, chỉ nhận POST cùng nguồn. Mã ngắn hạn dùng cho WebRTC; âm thanh được truyền liên tục tới OpenAI trong phiên, kể cả khoảng lặng. GPT Live Transcribe nhận gợi ý ko/vi; worklet yêu cầu chốt sau 10 khung im lặng (320 ms) hoặc sau khoảng 12 giây nói liên tiếp. Phụ đề tạm có thể thay đổi. Bộ đếm tính từ cuối tiếng nói ước tính đến khi nhận bản chốt và dòng dịch, không phải cam kết thời gian. GPT-6 Luna nhận câu hiện tại, tối đa 3 câu trước và các chủ đề/câu mẫu SC1–SC2. Câu trùng mẫu được tra ngay trên máy. API tính phí theo tài khoản; không tự chuyển nhà cung cấp.
+
+Kiểm thử không gọi API: `node --test tests/korean-live.cjs tests/korean-live-gpt.cjs`. Với dữ liệu FLEURS bên dưới, chạy thêm `node tools/check-korean-gate.cjs --realtime`. Bài kiểm tra này đo phát hiện lời nói, không đo chất lượng dịch.
+
+## Gemini
+
+Gemini dùng khóa trong Cài đặt Gemini, độc lập với GPT. [Gemini Transcribe Live](https://ai.google.dev/gemini-api/docs/live-api/live-transcribe) nhận âm thanh PCM 16 kHz liên tục qua kết nối dùng mã một lần, trả phụ đề tạm và lời đã chốt. Gemini Flash nhận văn bản, tối đa ba câu trước và danh sách chủ đề/câu mẫu để dịch và gợi ý. Không chuyển sang OpenAI. Nếu không mở được kênh trực tiếp, trang ghi rõ chế độ từng đoạn: Gemini nhận WAV, tối đa bốn câu trước và dữ liệu gợi ý SC1/SC2. Mất kết nối giữa phiên sẽ dừng chia sẻ. Kiểm thử mô phỏng: `node --test tests/korean-live-gemini.cjs`.
 
 ## Nguồn và cách chạy lại
 
