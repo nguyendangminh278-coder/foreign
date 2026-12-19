@@ -48,7 +48,7 @@
       },
       async save(field, value) {
         check();
-        if (!/^(done|note|week)_[0-9]{1,3}$/.test(field)) throw Error("Mục không hợp lệ.");
+        if (!/^(done|note|week|essay[12])_[0-9]{1,3}$/.test(field)) throw Error("Mục không hợp lệ.");
         await api.set(api.ref(db, path + "/progress/" + field), value || null);
         check();
       }

@@ -57,6 +57,25 @@
 #en-roadmap .rp-note label{flex:1;min-width:0;font-size:.9rem;font-weight:650}
 #en-roadmap textarea{display:block;width:100%;resize:vertical;margin-top:5px;font-size:1rem;font-weight:400}
 #en-roadmap .rp-note button{background:#285f60;color:white}
+#en-roadmap .rp-practice{margin-top:12px;padding:12px;background:color-mix(in srgb,var(--accent) 45%,white);border-top:3px solid var(--accent)}
+#en-roadmap .rp-practice>small:first-child{margin:0 0 5px}
+#en-roadmap .rp-practice>a,#en-roadmap .rp-practice button{
+  display:inline-flex;align-items:center;background:#255e62;color:white;text-decoration:none;
+  font-weight:650;font-size:.92rem;padding:9px 12px;margin-top:10px;min-height:42px;box-sizing:border-box
+}
+#en-roadmap .rp-practice :is(a,button):hover{background:#174349}
+#en-roadmap .rp-writing table{font-size:.88rem;text-align:center;background:#fff;border-collapse:collapse;width:100%;margin:10px 0}
+#en-roadmap .rp-writing :is(td,th){padding:6px 4px;border:1px solid #d2d5e8}
+#en-roadmap .rp-writing :is(th,caption){background:#eae4fb;font-weight:650;color:#403a64}
+#en-roadmap .rp-map{table-layout:fixed}
+#en-roadmap .rp-process{padding:0;list-style:none;display:grid;text-align:center;gap:4px}
+#en-roadmap .rp-process li{border:1px solid #d2d5e8;background:white;padding:5px}
+#en-roadmap .rp-process li+li:before{content:"↓ ";color:#64559a}
+#en-roadmap .rp-original{white-space:pre-wrap;background:white;padding:10px}
+#en-roadmap .rp-editor,#en-roadmap .rp-writing details{margin-top:14px}
+#en-roadmap .rp-editor label{font-size:.92rem;font-weight:650}
+#en-roadmap .rp-editor div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+#en-roadmap .rp-editor small:empty{display:none}
 #en-roadmap aside summary{padding:10px 0;border-top:1px solid var(--line);font-weight:650}
 @media(max-width:880px){
   #englishApp .ielts-tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -64,6 +83,9 @@
   #en-roadmap .rp-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){
+  #en-roadmap .rp-practice{margin-left:-26px;padding:10px}
+  #en-roadmap .rp-writing table{font-size:.78rem}
+  #en-roadmap .rp-writing :is(td,th){padding:5px 2px}
   #englishApp .ielts-tabbar .course-tab{font-size:.78rem;padding:5px 2px;min-height:54px}
   #englishApp #plan-widget{font-size:.91rem;flex-wrap:wrap;gap:6px}
   #en-roadmap .rp-card{padding:12px}

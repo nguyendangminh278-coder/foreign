@@ -222,22 +222,25 @@
     render();
     $("prompt").scrollIntoView({block:"center"});
   }
-  function selectMode(name) {
+  function selectMode(name, selected) {
     dailySet();
     const [, t] = current();
     topic = name !== "daily" && name !== "1" && current()[0] !== 1 ? t : 0;
     mode = name;
+    if (selected != null && mode !== "daily" && bank()[selected]) topic = Number(selected);
     index = 0;
     $("search").value = "";
     $("list").scrollTop = 0;
     render();
   }
   for (const name of ["daily","1","2","3"]) $(name).onclick = () => selectMode(name);
-  document.querySelectorAll("[data-speak-start]").forEach(b => b.addEventListener("click", () => {
+  document.addEventListener("click", event => {
+    const b = event.target.closest("[data-speak-start]");
+    if (!b) return;
     const examMode = b.dataset.speakStart === "exam";
     if (!switchExam(examMode)) return;
-    if (!examMode) selectMode(b.dataset.speakStart);
-  }));
+    if (!examMode) selectMode(b.dataset.speakStart, b.dataset.speakTopic);
+  });
   $("search").oninput = () => {
     library();
     $("list").scrollTop = 0;

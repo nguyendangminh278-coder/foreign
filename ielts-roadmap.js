@@ -31,6 +31,7 @@
   const root=document.querySelector("#en-roadmap"),widget=document.querySelector("#plan-widget");
   if(!root || !widget) return;
   const account=window.studyRoadmapAccount;
+  const practice=window.IeltsAssignments;
   const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const weekdays=["T2","T3","T4","T5","T6","T7","CN"];
   const skill={L:"Listening",R:"Reading",W:"Writing",S:"Speaking",G:"Grammar",M:"Kế hoạch"};
@@ -92,6 +93,7 @@
       if(!validate(p))throw Error();
       s.plan=p;
       s.tasks=p.tasks.map((t,id)=>({...t,id}));
+      s.assignments=practice.assign(s.tasks,window.IELTS_SPEAKING);
       s.day=clamp(s,today(s));
       s.unsubscribe=s.store.subscribe(progress=>{
         if(session!==s)return;
@@ -108,17 +110,68 @@
       <textarea rows="2" maxlength="1500" aria-label="${label}">${esc(draft)}</textarea></label>
       <button type="submit">Lưu</button></form>`;
   }
+  function paperLink(p,review=false){
+    return `<section class="rp-practice">
+      <small>${esc(p.name)} · ${esc(p.scope)}</small><b>${esc(p.topic)}</b>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${review?"Mở lại đề để chữa":p.name.includes("Listening")?"Nghe & làm bài":"Đọc & làm bài"} ↗</a>
+      ${review?`<small>${esc(p.review)}</small>`:""}</section>`;
+  }
+  function figure(data){
+    const [title,type,...rows]=data;
+    const cells=row=>row.split("|").map(v=>`<td>${esc(v)}</td>`).join("");
+    let body;
+    if(type==="process"){
+      body=`<ol class="rp-process">${rows[0].split("|").map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+    }else if(type==="map"){
+      body=rows.map(row=>{
+        const [year,...parts]=row.split("|");
+        return `<table class="rp-map"><caption>${esc(year)} · ↑ N</caption><tbody>${[0,3,6].map(i=>`<tr>${cells(parts.slice(i,i+3).join("|"))}</tr>`).join("")}</tbody></table>`;
+      }).join("");
+    }else{
+      body=`<table><thead><tr>${type.split("|").map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(row=>`<tr>${cells(row)}</tr>`).join("")}</tbody></table>`;
+    }
+    return `<div lang="en"><b>${esc(title)}</b>${body}<p>Summarise the main features and make comparisons where relevant.</p></div>`;
+  }
+  function writing(s,t,w){
+    const min=w.part===1?150:250;
+    const key="essay"+w.part+"_"+t.id;
+    const draft=s.drafts.get(key)??s.progress[key]??"";
+    const original=w.id!==t.id;
+    const old=s.drafts.get("essay"+w.part+"_"+w.id)??s.progress["essay"+w.part+"_"+w.id];
+    return `<section class="rp-practice rp-writing">
+      <small>Task ${w.part} · ${original?"Viết lại":w.part===1?"20 phút · dữ liệu minh họa":"40 phút · đề tự luyện"}</small>
+      ${w.part===1?figure(w.data):`<b>${esc(w.data[0])}</b><p lang="en">${esc(w.data[1])}</p>`}
+      ${original?`<details id="rp-original-${t.id}-${w.part}"><summary>Bản ban đầu · ${dateLabel(dateAt(s.plan.start,s.tasks[w.id].day))}</summary>
+        <p class="rp-original">${esc(old||"Chưa có bài viết ở buổi này.")}</p></details>`:""}
+      <form data-note="${key}" class="rp-editor">
+        <label>${original?"Bản sửa":"Bài viết · tối thiểu "+min+" từ"}
+        <textarea lang="en" maxlength="6000" rows="7" placeholder="Write here…">${esc(draft)}</textarea></label>
+        <div><span><output>${practice.words(draft)}</output> từ</span><button type="submit">Lưu bài</button></div>
+        <small role="status">${s.drafts.has(key)?"Chưa lưu":draft?"Đã lưu vào tài khoản":""}</small>
+      </form></section>`;
+  }
+  function exercise(s,t){
+    const a=s.assignments[t.id];
+    if(a.paper)return paperLink(a.paper,a.review);
+    if(a.retest)return a.retest.map(p=>paperLink(p,true)).join("");
+    if(a.writing)return a.writing.map(w=>writing(s,t,w)).join("");
+    if(a.speak)return `<section class="rp-practice"><small>Speaking · Part ${a.speak.part}</small>
+      <b lang="en">${esc(a.speak.title)}</b>
+      <button data-open-english-tab="en-speaking" data-speak-start="${a.speak.part}" data-speak-topic="${a.speak.index}">Luyện câu này →</button></section>`;
+    return "";
+  }
   function task(s,t){
     const done=s.progress["done_"+t.id]===true, key="note_"+t.id;
     const target=({R:"reading",S:"speaking",W:"writing",G:"words"})[t.code[0]];
     const open=t.code==="W01"?"task1":t.code==="W02"?"task2":target;
-    const link=target?`<button data-open-english-tab="en-${open}" ${t.code==="S02"?'data-speak-start="exam"':""}>Mở ${target==="words"?"Sổ từ":t.code==="S02"?"thi thử Speaking":skill[t.code[0]]} ↗</button>`:"";
+    const link=target&&!s.assignments[t.id].speak?`<button data-open-english-tab="en-${open}" ${t.code==="S02"?'data-speak-start="exam"':""}>${target==="words"?"Mở Sổ từ":t.code==="S02"?"Thi thử Speaking":target==="speaking"?"Mở Speaking":"Xem hướng dẫn "+skill[t.code[0]]} →</button>`:"";
     return `<article class="rp-task ${done?"rp-done":""}" data-skill="${t.code[0]}">
       ${t.minutes?`<input type="checkbox" data-task="${t.id}" aria-label="Hoàn thành: ${esc(t.title)}" ${done?"checked":""}>`:"<span>☀</span>"}
       <details id="rp-task-${t.id}"><summary><span class="rp-time">${esc(t.time)} <b>${skill[t.code[0]]||t.code}</b></span>
         <strong>${esc(t.title)}</strong></summary>
       <p>${esc(t.goal)}</p><small>${esc(t.note)}</small>
-      ${link}${note(s,key,"Kết quả & ghi chú")}</details></article>`;
+      ${exercise(s,t)}${link}${note(s,key,"Kết quả & ghi chú")}</details></article>`;
   }
   function render(s){
     const {plan:p,progress,day,tasks,mode}=s;
@@ -166,6 +219,8 @@
       </div><aside><section class="rp-card rp-review"><small>TRỌNG TÂM TUẦN ${week+1}</small>
       <h3>${esc(w.focus)}</h3><progress max="${weekInfo.total||1}" value="${weekInfo.done}"></progress>
       <small>${weekInfo.done}/${weekInfo.total} việc · ${duration(weekInfo.minutes)}</small>
+      ${practice.focus[week]?`<p><b>Chủ đề gợi ý · ${esc(practice.focus[week])}</b></p>
+      <small>Ôn quý I/2027 theo <a href="https://ielts.idp.com/prepare/article-common-topics-for-ielts-writing-task-2" target="_blank" rel="noopener noreferrer">chủ đề thường gặp của IDP</a> và bộ Speaking Forecast. Đây là đề luyện, không phải dự báo đề thi chính thức.</small>`:""}
       <p><b>Ưu tiên tuần tới</b><br>${esc(w.priority)}</p>${note(s,"week_"+week,"Tổng kết & việc học bù")}</section>
       <section class="rp-card"><h3>Mục tiêu</h3><p>${esc(p.target)}</p>
       <details id="rp-all"><summary>Tiến độ theo nhóm</summary>${track}</details>
@@ -178,13 +233,18 @@
     }
   }
   async function save(s,key,value){
-    const report=msg=>{if(s===session)root.querySelector("#rp-status").textContent=msg;};
+    const report=msg=>{
+      if(s!==session)return;
+      root.querySelector("#rp-status").textContent=msg;
+      const local=root.querySelector('[data-note="'+key+'"] [role="status"]');
+      if(local)local.textContent=msg;
+    };
     s.pending++;
     report("Đang lưu…");
     try{
       await s.store.save(key,value);
       if(s.drafts.get(key)===value)s.drafts.delete(key);
-      report(s.pending===1?"Đã đồng bộ":"Đang lưu…");
+      report(s.drafts.has(key)?"Có thay đổi chưa lưu":"Đã đồng bộ");
     }catch{report("Không lưu được. Hãy thử lại.");}
     finally{s.pending--;}
   }
@@ -213,7 +273,13 @@
     render(s);
   });
   root.addEventListener("input",e=>{
-    if(e.target.matches("textarea"))session.drafts.set(e.target.form.dataset.note,e.target.value);
+    if(!e.target.matches("textarea"))return;
+    const {form,value}=e.target;
+    session.drafts.set(form.dataset.note,value);
+    if(form.matches(".rp-editor")){
+      form.querySelector("output").textContent=practice.words(value);
+      form.querySelector('[role="status"]').textContent="Chưa lưu";
+    }
   });
   root.addEventListener("submit",e=>{
     e.preventDefault();
